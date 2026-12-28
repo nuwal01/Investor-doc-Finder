@@ -1,0 +1,1776 @@
+{
+  "date": "2026-10-26",
+  "settings": {
+    "http_timeout_seconds": 25.0,
+    "http_connect_timeout_seconds": 10.0,
+    "http_read_timeout_seconds": 10.0,
+    "max_download_bytes": 31457280,
+    "max_page_bytes": 2097152,
+    "max_redirects": 5,
+    "max_retries": 1,
+    "max_elapsed_seconds": 120.0,
+    "max_tool_steps": 18,
+    "max_provider_calls": 10
+  },
+  "historical_failure": {
+    "task_id": "0daa2ac2-606e-48c4-9fe0-131a1848a24a",
+    "status": "could_not_verify",
+    "events": [
+      {
+        "stage": "http_headers",
+        "offset_ms": 21831.08,
+        "elapsed_ms": 0.04,
+        "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+        "status": 200,
+        "content_encoding": "identity",
+        "content_type": "application/pdf"
+      },
+      {
+        "stage": "http_attempt",
+        "offset_ms": 19441.58,
+        "elapsed_ms": 25008.81,
+        "hostname": "s.turkcell.com.tr",
+        "status": null,
+        "redirect_count": 0,
+        "error_category": "cancelled"
+      },
+      {
+        "stage": "http_transport_failure",
+        "offset_ms": 44450.49,
+        "elapsed_ms": 0.67,
+        "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+        "error_type": "TimeoutError"
+      },
+      {
+        "stage": "http_fetch",
+        "offset_ms": 19441.4,
+        "elapsed_ms": 25009.84,
+        "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+        "status": "source_unavailable",
+        "reason_code": "http_timeout"
+      },
+      {
+        "stage": "pdf_verification",
+        "offset_ms": 19441.34,
+        "elapsed_ms": 25009.92,
+        "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+        "status": "source_unavailable",
+        "reason_code": "http_timeout"
+      },
+      {
+        "stage": "http_headers",
+        "offset_ms": 45346.77,
+        "elapsed_ms": 0.1,
+        "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+        "status": 200,
+        "content_encoding": "identity",
+        "content_type": "application/pdf"
+      },
+      {
+        "stage": "http_attempt",
+        "offset_ms": 44451.78,
+        "elapsed_ms": 25011.01,
+        "hostname": "s.turkcell.com.tr",
+        "status": null,
+        "redirect_count": 0,
+        "error_category": "cancelled"
+      },
+      {
+        "stage": "http_transport_failure",
+        "offset_ms": 69462.85,
+        "elapsed_ms": 0.11,
+        "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+        "error_type": "TimeoutError"
+      },
+      {
+        "stage": "http_fetch",
+        "offset_ms": 44451.52,
+        "elapsed_ms": 25011.47,
+        "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+        "status": "source_unavailable",
+        "reason_code": "http_timeout"
+      },
+      {
+        "stage": "pdf_verification",
+        "offset_ms": 44451.43,
+        "elapsed_ms": 25011.58,
+        "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+        "status": "source_unavailable",
+        "reason_code": "http_timeout"
+      }
+    ],
+    "stages": {
+      "service_http_attempt": {
+        "count": 9,
+        "elapsed_ms": 6187.83,
+        "http_status_counts": {
+          "200": 6,
+          "201": 1,
+          "204": 2
+        },
+        "bytes": 88203
+      },
+      "database_request": {
+        "count": 5,
+        "elapsed_ms": 2930.48
+      },
+      "history_start": {
+        "count": 1,
+        "elapsed_ms": 232.9
+      },
+      "request_validation_auth": {
+        "count": 1,
+        "elapsed_ms": 278.18
+      },
+      "task_queue_wait": {
+        "count": 1,
+        "elapsed_ms": 0.01
+      },
+      "interpretation": {
+        "count": 1,
+        "elapsed_ms": 0.65
+      },
+      "query_lock_wait": {
+        "count": 1,
+        "elapsed_ms": 0
+      },
+      "company_lookup": {
+        "count": 1,
+        "elapsed_ms": 708.12
+      },
+      "catalogue": {
+        "count": 1,
+        "elapsed_ms": 0.05
+      },
+      "provider_attempt": {
+        "count": 3,
+        "elapsed_ms": 2984.36
+      },
+      "provider": {
+        "count": 3,
+        "elapsed_ms": 2984.59
+      },
+      "candidate_count": {
+        "count": 3,
+        "elapsed_ms": 0.03
+      },
+      "candidate_ranking": {
+        "count": 27,
+        "elapsed_ms": 71.96
+      },
+      "http_headers": {
+        "count": 15,
+        "elapsed_ms": 1.27
+      },
+      "response_decode": {
+        "count": 10,
+        "elapsed_ms": 44.67
+      },
+      "http_attempt": {
+        "count": 15,
+        "elapsed_ms": 80045.14,
+        "http_status_counts": {
+          "200": 10,
+          "403": 2
+        },
+        "bytes": 6119865,
+        "error_counts": {
+          "cancelled": 2,
+          "ProviderError": 1
+        }
+      },
+      "http_response": {
+        "count": 12,
+        "elapsed_ms": 28719.5
+      },
+      "http_fetch": {
+        "count": 15,
+        "elapsed_ms": 80051.58
+      },
+      "official_page": {
+        "count": 13,
+        "elapsed_ms": 23473.2
+      },
+      "page_inspection_reuse": {
+        "count": 4,
+        "elapsed_ms": 0
+      },
+      "pdf_parse_extract": {
+        "count": 3,
+        "elapsed_ms": 9150.04
+      },
+      "pdf_content": {
+        "count": 3,
+        "elapsed_ms": 9247.35
+      },
+      "pdf_verification": {
+        "count": 6,
+        "elapsed_ms": 67229.31
+      },
+      "http_transport_failure": {
+        "count": 2,
+        "elapsed_ms": 0.78
+      },
+      "agent_total": {
+        "count": 1,
+        "elapsed_ms": 95600.79
+      },
+      "history_finish": {
+        "count": 1,
+        "elapsed_ms": 937.79
+      },
+      "execution_total": {
+        "count": 1,
+        "elapsed_ms": 96785.83
+      }
+    }
+  },
+  "direct_before": [
+    {
+      "sample": 1,
+      "condition": "new task scope, sequential direct retrieval",
+      "status": "completed",
+      "bytes": 3060586,
+      "sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+      "redirects": [
+        "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf"
+      ],
+      "first_fetch_ms": 10810.97,
+      "repeated_fetch_ms": 13662.03,
+      "repeat_bytes_equal": true,
+      "elapsed_ms": 24475.48,
+      "events": [
+        {
+          "stage": "http_headers",
+          "offset_ms": 1559.65,
+          "elapsed_ms": 0.07,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 10798.78,
+          "elapsed_ms": 0.59,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 9.07,
+          "elapsed_ms": 10796.84,
+          "hostname": "s.turkcell.com.tr",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "redirect_count": 0
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 9.07,
+          "elapsed_ms": 10796.93,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 0.01,
+          "elapsed_ms": 10806.05,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        },
+        {
+          "stage": "http_headers",
+          "offset_ms": 11440.54,
+          "elapsed_ms": 0.05,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 24468.43,
+          "elapsed_ms": 0.82,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 10811.26,
+          "elapsed_ms": 13661.63,
+          "hostname": "s.turkcell.com.tr",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "redirect_count": 0
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 10811.26,
+          "elapsed_ms": 13661.71,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 10811.01,
+          "elapsed_ms": 13662.01,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "http_headers": {
+          "count": 2,
+          "elapsed_ms": 0.12
+        },
+        "response_decode": {
+          "count": 2,
+          "elapsed_ms": 1.41
+        },
+        "http_attempt": {
+          "count": 2,
+          "elapsed_ms": 24458.47,
+          "http_status_counts": {
+            "200": 2
+          },
+          "bytes": 6121172
+        },
+        "http_response": {
+          "count": 2,
+          "elapsed_ms": 24458.64
+        },
+        "http_fetch": {
+          "count": 2,
+          "elapsed_ms": 24468.06
+        }
+      }
+    },
+    {
+      "sample": 2,
+      "condition": "new task scope, sequential direct retrieval",
+      "status": "completed",
+      "bytes": 3060586,
+      "sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+      "redirects": [
+        "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf"
+      ],
+      "first_fetch_ms": 11939.66,
+      "repeated_fetch_ms": 10608.35,
+      "repeat_bytes_equal": true,
+      "elapsed_ms": 22549.0,
+      "events": [
+        {
+          "stage": "http_headers",
+          "offset_ms": 596.16,
+          "elapsed_ms": 0.06,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 11929.78,
+          "elapsed_ms": 0.76,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 0.29,
+          "elapsed_ms": 11933.78,
+          "hostname": "s.turkcell.com.tr",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "redirect_count": 0
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 0.29,
+          "elapsed_ms": 11934.07,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 0.02,
+          "elapsed_ms": 11934.5,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        },
+        {
+          "stage": "http_headers",
+          "offset_ms": 12580.64,
+          "elapsed_ms": 0.05,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 22542.67,
+          "elapsed_ms": 0.82,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 11940.12,
+          "elapsed_ms": 10607.46,
+          "hostname": "s.turkcell.com.tr",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "redirect_count": 0
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 11940.12,
+          "elapsed_ms": 10607.53,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 11939.7,
+          "elapsed_ms": 10608.0,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "http_headers": {
+          "count": 2,
+          "elapsed_ms": 0.11
+        },
+        "response_decode": {
+          "count": 2,
+          "elapsed_ms": 1.58
+        },
+        "http_attempt": {
+          "count": 2,
+          "elapsed_ms": 22541.24,
+          "http_status_counts": {
+            "200": 2
+          },
+          "bytes": 6121172
+        },
+        "http_response": {
+          "count": 2,
+          "elapsed_ms": 22541.6
+        },
+        "http_fetch": {
+          "count": 2,
+          "elapsed_ms": 22542.5
+        }
+      }
+    },
+    {
+      "sample": 3,
+      "condition": "new task scope, sequential direct retrieval",
+      "status": "completed",
+      "bytes": 3060586,
+      "sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+      "redirects": [
+        "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf"
+      ],
+      "first_fetch_ms": 10617.64,
+      "repeated_fetch_ms": 10113.17,
+      "repeat_bytes_equal": true,
+      "elapsed_ms": 20731.47,
+      "events": [
+        {
+          "stage": "http_headers",
+          "offset_ms": 649.89,
+          "elapsed_ms": 0.05,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 10607.84,
+          "elapsed_ms": 0.6,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 1.49,
+          "elapsed_ms": 10611.46,
+          "hostname": "s.turkcell.com.tr",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "redirect_count": 0
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 1.49,
+          "elapsed_ms": 10611.55,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 0.09,
+          "elapsed_ms": 10613.01,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        },
+        {
+          "stage": "http_headers",
+          "offset_ms": 11270.12,
+          "elapsed_ms": 0.05,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 20725.88,
+          "elapsed_ms": 1.13,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 10618.6,
+          "elapsed_ms": 10111.67,
+          "hostname": "s.turkcell.com.tr",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "redirect_count": 0
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 10618.6,
+          "elapsed_ms": 10111.73,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 10617.76,
+          "elapsed_ms": 10112.62,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "http_headers": {
+          "count": 2,
+          "elapsed_ms": 0.1
+        },
+        "response_decode": {
+          "count": 2,
+          "elapsed_ms": 1.73
+        },
+        "http_attempt": {
+          "count": 2,
+          "elapsed_ms": 20723.13,
+          "http_status_counts": {
+            "200": 2
+          },
+          "bytes": 6121172
+        },
+        "http_response": {
+          "count": 2,
+          "elapsed_ms": 20723.28
+        },
+        "http_fetch": {
+          "count": 2,
+          "elapsed_ms": 20725.63
+        }
+      }
+    }
+  ],
+  "direct_after": [
+    {
+      "sample": 1,
+      "condition": "new task scope, sequential direct retrieval",
+      "status": "completed",
+      "bytes": 3060586,
+      "sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+      "redirects": [
+        "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf"
+      ],
+      "first_fetch_ms": 11516.38,
+      "repeated_fetch_ms": 0.29,
+      "repeat_bytes_equal": true,
+      "elapsed_ms": 11516.7,
+      "events": [
+        {
+          "stage": "http_headers",
+          "offset_ms": 639.96,
+          "elapsed_ms": 0.06,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 11503.73,
+          "elapsed_ms": 0.67,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 4.17,
+          "elapsed_ms": 11505.4,
+          "hostname": "s.turkcell.com.tr",
+          "redirect_count": 0,
+          "status": 200,
+          "bytes": 3060586,
+          "encoded_bytes": 3060586,
+          "phase": "body",
+          "dns_ms": 17.73,
+          "connect_ms": 427.86,
+          "headers_ms": 635.75,
+          "content_length": 3060586,
+          "content_encoding": "identity",
+          "content_type": "application/pdf",
+          "first_body_byte_ms": 635.9,
+          "body_ms": 10864.42,
+          "decode_ms": 0.63,
+          "idle_ms": 0.12
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 4.17,
+          "elapsed_ms": 11505.55,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 0.01,
+          "elapsed_ms": 11509.85,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        },
+        {
+          "stage": "pdf_read_reuse",
+          "offset_ms": 11516.64,
+          "elapsed_ms": 0.02,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "bytes": 3060586
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 11516.41,
+          "elapsed_ms": 0.28,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "http_headers": {
+          "count": 1,
+          "elapsed_ms": 0.06
+        },
+        "response_decode": {
+          "count": 1,
+          "elapsed_ms": 0.67
+        },
+        "http_attempt": {
+          "count": 1,
+          "elapsed_ms": 11505.4,
+          "http_status_counts": {
+            "200": 1
+          },
+          "bytes": 3060586
+        },
+        "http_response": {
+          "count": 1,
+          "elapsed_ms": 11505.55
+        },
+        "http_fetch": {
+          "count": 2,
+          "elapsed_ms": 11510.13
+        },
+        "pdf_read_reuse": {
+          "count": 1,
+          "elapsed_ms": 0.02
+        }
+      }
+    },
+    {
+      "sample": 2,
+      "condition": "new task scope, sequential direct retrieval",
+      "status": "completed",
+      "bytes": 3060586,
+      "sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+      "redirects": [
+        "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf"
+      ],
+      "first_fetch_ms": 17569.31,
+      "repeated_fetch_ms": 0.36,
+      "repeat_bytes_equal": true,
+      "elapsed_ms": 17569.69,
+      "events": [
+        {
+          "stage": "http_headers",
+          "offset_ms": 645.18,
+          "elapsed_ms": 0.06,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 17556.95,
+          "elapsed_ms": 1.19,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 0.55,
+          "elapsed_ms": 17563.95,
+          "hostname": "s.turkcell.com.tr",
+          "redirect_count": 0,
+          "status": 200,
+          "bytes": 3060586,
+          "encoded_bytes": 3060586,
+          "phase": "body",
+          "dns_ms": 3.09,
+          "connect_ms": 431.87,
+          "headers_ms": 644.57,
+          "content_length": 3060586,
+          "content_encoding": "identity",
+          "content_type": "application/pdf",
+          "first_body_byte_ms": 644.76,
+          "body_ms": 16912.99,
+          "decode_ms": 1.18,
+          "idle_ms": 0.09
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 0.55,
+          "elapsed_ms": 17564.06,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 0.08,
+          "elapsed_ms": 17564.62,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        },
+        {
+          "stage": "pdf_read_reuse",
+          "offset_ms": 17569.68,
+          "elapsed_ms": 0.03,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "bytes": 3060586
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 17569.41,
+          "elapsed_ms": 0.33,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "http_headers": {
+          "count": 1,
+          "elapsed_ms": 0.06
+        },
+        "response_decode": {
+          "count": 1,
+          "elapsed_ms": 1.19
+        },
+        "http_attempt": {
+          "count": 1,
+          "elapsed_ms": 17563.95,
+          "http_status_counts": {
+            "200": 1
+          },
+          "bytes": 3060586
+        },
+        "http_response": {
+          "count": 1,
+          "elapsed_ms": 17564.06
+        },
+        "http_fetch": {
+          "count": 2,
+          "elapsed_ms": 17564.95
+        },
+        "pdf_read_reuse": {
+          "count": 1,
+          "elapsed_ms": 0.03
+        }
+      }
+    },
+    {
+      "sample": 3,
+      "condition": "new task scope, sequential direct retrieval",
+      "status": "completed",
+      "bytes": 3060586,
+      "sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+      "redirects": [
+        "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf"
+      ],
+      "first_fetch_ms": 9705.99,
+      "repeated_fetch_ms": 0.25,
+      "repeat_bytes_equal": true,
+      "elapsed_ms": 9706.25,
+      "events": [
+        {
+          "stage": "http_headers",
+          "offset_ms": 617.04,
+          "elapsed_ms": 0.05,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_encoding": "identity",
+          "content_type": "application/pdf"
+        },
+        {
+          "stage": "response_decode",
+          "offset_ms": 9697.23,
+          "elapsed_ms": 1.29,
+          "encoded_bytes": 3060586,
+          "decoded_bytes": 3060586
+        },
+        {
+          "stage": "http_attempt",
+          "offset_ms": 0.68,
+          "elapsed_ms": 9701.87,
+          "hostname": "s.turkcell.com.tr",
+          "redirect_count": 0,
+          "status": 200,
+          "bytes": 3060586,
+          "encoded_bytes": 3060586,
+          "phase": "body",
+          "dns_ms": 2.36,
+          "connect_ms": 417.6,
+          "headers_ms": 616.31,
+          "content_length": 3060586,
+          "content_encoding": "identity",
+          "content_type": "application/pdf",
+          "first_body_byte_ms": 616.47,
+          "body_ms": 9081.5,
+          "decode_ms": 1.29,
+          "idle_ms": 0.06
+        },
+        {
+          "stage": "http_response",
+          "offset_ms": 0.68,
+          "elapsed_ms": 9701.95,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": 200,
+          "content_type": "application/pdf",
+          "bytes": 3060586,
+          "pdf_signature": true
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 0.03,
+          "elapsed_ms": 9702.66,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        },
+        {
+          "stage": "pdf_read_reuse",
+          "offset_ms": 9706.19,
+          "elapsed_ms": 0.02,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "bytes": 3060586
+        },
+        {
+          "stage": "http_fetch",
+          "offset_ms": 9706.02,
+          "elapsed_ms": 0.24,
+          "url": "https://s.turkcell.com.tr/SiteAssets/Hakkimizda/yatirimci-iliskileri/documents/pdf/20F2023.pdf",
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "http_headers": {
+          "count": 1,
+          "elapsed_ms": 0.05
+        },
+        "response_decode": {
+          "count": 1,
+          "elapsed_ms": 1.29
+        },
+        "http_attempt": {
+          "count": 1,
+          "elapsed_ms": 9701.87,
+          "http_status_counts": {
+            "200": 1
+          },
+          "bytes": 3060586
+        },
+        "http_response": {
+          "count": 1,
+          "elapsed_ms": 9701.95
+        },
+        "http_fetch": {
+          "count": 2,
+          "elapsed_ms": 9702.9
+        },
+        "pdf_read_reuse": {
+          "count": 1,
+          "elapsed_ms": 0.02
+        }
+      }
+    }
+  ],
+  "curl": {
+    "http_code": 200,
+    "content_type": "application/pdf",
+    "size_download": 3060586,
+    "num_redirects": 0,
+    "time_namelookup": 0.280602,
+    "time_connect": 0.292527,
+    "time_appconnect": 1.346369,
+    "time_starttransfer": 1.537314,
+    "time_total": 10.684399,
+    "speed_download": 286453,
+    "remote_ip": "176.235.24.49",
+    "http_version": "1.1",
+    "ssl_verify_result": 0,
+    "exit_code": 0
+  },
+  "isolated_browser": {
+    "conditions": "live Auth/providers/HTTP/UI; isolated memory catalogue and personal store; no response mocks",
+    "posts": 4,
+    "pageErrors": 0,
+    "runs": [
+      {
+        "id": "81e6b1ae-85f7-45ad-898c-d47a61cbabfa",
+        "status": "completed",
+        "cache_hit": false,
+        "elapsed_ms": 54907.97,
+        "provider_usage": {
+          "exa": 2,
+          "groq": 0,
+          "embedding": 3
+        },
+        "stage_summary": {
+          "history_start": {
+            "count": 1,
+            "elapsed_ms": 0.05
+          },
+          "request_validation_auth": {
+            "count": 1,
+            "elapsed_ms": 593.36
+          },
+          "service_http_attempt": {
+            "count": 3,
+            "elapsed_ms": 5469.47,
+            "http_status_counts": {
+              "200": 3
+            },
+            "bytes": 62697
+          },
+          "task_queue_wait": {
+            "count": 1,
+            "elapsed_ms": 0.03
+          },
+          "interpretation": {
+            "count": 1,
+            "elapsed_ms": 28.17
+          },
+          "query_lock_wait": {
+            "count": 1,
+            "elapsed_ms": 0.01
+          },
+          "company_lookup": {
+            "count": 1,
+            "elapsed_ms": 0.03
+          },
+          "embedding": {
+            "count": 3,
+            "elapsed_ms": 4957.4
+          },
+          "provider_attempt": {
+            "count": 2,
+            "elapsed_ms": 4886.89
+          },
+          "provider": {
+            "count": 2,
+            "elapsed_ms": 4887.03
+          },
+          "candidate_count": {
+            "count": 2,
+            "elapsed_ms": 0.03
+          },
+          "candidate_ranking": {
+            "count": 13,
+            "elapsed_ms": 147.01
+          },
+          "http_headers": {
+            "count": 6,
+            "elapsed_ms": 0.32
+          },
+          "response_decode": {
+            "count": 6,
+            "elapsed_ms": 40.57
+          },
+          "http_attempt": {
+            "count": 6,
+            "elapsed_ms": 19109.29,
+            "http_status_counts": {
+              "200": 6
+            },
+            "bytes": 6006843
+          },
+          "http_response": {
+            "count": 6,
+            "elapsed_ms": 19109.83
+          },
+          "http_fetch": {
+            "count": 7,
+            "elapsed_ms": 19113.76
+          },
+          "official_page": {
+            "count": 5,
+            "elapsed_ms": 7671.11
+          },
+          "catalogue": {
+            "count": 1,
+            "elapsed_ms": 40.17
+          },
+          "html_read_reuse": {
+            "count": 1,
+            "elapsed_ms": 0.02
+          },
+          "pdf_parse_extract": {
+            "count": 3,
+            "elapsed_ms": 14278.77
+          },
+          "pdf_content": {
+            "count": 3,
+            "elapsed_ms": 23731.66
+          },
+          "pdf_verification": {
+            "count": 3,
+            "elapsed_ms": 38156.25
+          },
+          "page_inspection_reuse": {
+            "count": 1,
+            "elapsed_ms": 0
+          },
+          "financial_audit_verification": {
+            "count": 1,
+            "elapsed_ms": 749.38
+          },
+          "catalogue_publish": {
+            "count": 1,
+            "elapsed_ms": 1155.6
+          },
+          "agent_total": {
+            "count": 1,
+            "elapsed_ms": 54902.84
+          },
+          "history_finish": {
+            "count": 1,
+            "elapsed_ms": 0.39
+          },
+          "execution_total": {
+            "count": 1,
+            "elapsed_ms": 54915.14
+          }
+        },
+        "interpreted_request": {
+          "company_query": "Turkcell",
+          "report_type": "annual_report",
+          "period_start_year": null,
+          "period_end_year": 2023,
+          "language": "en",
+          "latest": false,
+          "financial_scope": "prefer_consolidated",
+          "country": null
+        },
+        "diagnostics_complete": true,
+        "mode": "empty_catalogue",
+        "browser_elapsed_ms": 56933,
+        "delivery": null,
+        "http_attempts": [
+          {
+            "stage": "http_attempt",
+            "offset_ms": 6495.97,
+            "elapsed_ms": 2029.43,
+            "hostname": "www.turkcell.com.tr",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 656379,
+            "encoded_bytes": 142670,
+            "phase": "body",
+            "dns_ms": 245.33,
+            "connect_ms": 1179.65,
+            "headers_ms": 1507.14,
+            "content_length": 142670,
+            "content_encoding": "gzip",
+            "content_type": "text/html",
+            "first_body_byte_ms": 1507.48,
+            "body_ms": 521.53,
+            "decode_ms": 6.13,
+            "idle_ms": 1.75
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 10305.75,
+            "elapsed_ms": 2127.77,
+            "hostname": "ffo3gv1cf3ir.merlincdn.net",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 629893,
+            "encoded_bytes": 629893,
+            "phase": "body",
+            "dns_ms": 325.79,
+            "connect_ms": 1083.48,
+            "headers_ms": 1334.48,
+            "content_length": 629893,
+            "content_encoding": "identity",
+            "content_type": "application/pdf",
+            "first_body_byte_ms": 1334.71,
+            "body_ms": 792.45,
+            "decode_ms": 0.12,
+            "idle_ms": 0.05
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 17657.13,
+            "elapsed_ms": 1348.35,
+            "hostname": "ffo3gv1cf3ir.merlincdn.net",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 659643,
+            "encoded_bytes": 659643,
+            "phase": "body",
+            "dns_ms": 4.78,
+            "connect_ms": 358.75,
+            "headers_ms": 575.74,
+            "content_length": 659643,
+            "content_encoding": "identity",
+            "content_type": "application/pdf",
+            "first_body_byte_ms": 575.91,
+            "body_ms": 771.92,
+            "decode_ms": 0.17,
+            "idle_ms": 0.06
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 22850.89,
+            "elapsed_ms": 1715.44,
+            "hostname": "www.turkcell.com.tr",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 549092,
+            "encoded_bytes": 133631,
+            "phase": "body",
+            "dns_ms": 1.52,
+            "connect_ms": 477.2,
+            "headers_ms": 1120.56,
+            "content_length": null,
+            "content_encoding": "gzip",
+            "content_type": "text/html",
+            "first_body_byte_ms": 1120.8,
+            "body_ms": 593.43,
+            "decode_ms": 14.35,
+            "idle_ms": 7.08
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 24689.08,
+            "elapsed_ms": 1951.87,
+            "hostname": "www.turkcell.com.tr",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 451250,
+            "encoded_bytes": 123383,
+            "phase": "body",
+            "dns_ms": 4.13,
+            "connect_ms": 741.66,
+            "headers_ms": 1157.33,
+            "content_length": null,
+            "content_encoding": "gzip",
+            "content_type": "text/html",
+            "first_body_byte_ms": 1157.55,
+            "body_ms": 793.58,
+            "decode_ms": 18.63,
+            "idle_ms": 0.72
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 29127.99,
+            "elapsed_ms": 9936.43,
+            "hostname": "s.turkcell.com.tr",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 3060586,
+            "encoded_bytes": 3060586,
+            "phase": "body",
+            "dns_ms": 5.99,
+            "connect_ms": 405.15,
+            "headers_ms": 604.18,
+            "content_length": 3060586,
+            "content_encoding": "identity",
+            "content_type": "application/pdf",
+            "first_body_byte_ms": 604.36,
+            "body_ms": 9319.84,
+            "decode_ms": 0.69,
+            "idle_ms": 0.11
+          }
+        ],
+        "pdf_reuse": []
+      },
+      {
+        "id": "d75ad7fa-de1c-4c96-b697-740c5d2d6b27",
+        "status": "completed",
+        "cache_hit": true,
+        "elapsed_ms": 10.99,
+        "provider_usage": {
+          "exa": 0,
+          "groq": 0,
+          "embedding": 0
+        },
+        "stage_summary": {
+          "history_start": {
+            "count": 1,
+            "elapsed_ms": 0.74
+          },
+          "request_validation_auth": {
+            "count": 1,
+            "elapsed_ms": 226.45
+          },
+          "service_http_attempt": {
+            "count": 1,
+            "elapsed_ms": 218.9,
+            "http_status_counts": {
+              "200": 1
+            },
+            "bytes": 1046
+          },
+          "task_queue_wait": {
+            "count": 1,
+            "elapsed_ms": 0.03
+          },
+          "interpretation": {
+            "count": 1,
+            "elapsed_ms": 7.47
+          },
+          "query_lock_wait": {
+            "count": 1,
+            "elapsed_ms": 0.01
+          },
+          "company_lookup": {
+            "count": 1,
+            "elapsed_ms": 0.09
+          },
+          "catalogue": {
+            "count": 1,
+            "elapsed_ms": 0.42
+          },
+          "agent_total": {
+            "count": 1,
+            "elapsed_ms": 9.29
+          },
+          "history_finish": {
+            "count": 1,
+            "elapsed_ms": 0.36
+          },
+          "execution_total": {
+            "count": 1,
+            "elapsed_ms": 13.11
+          }
+        },
+        "interpreted_request": {
+          "company_query": "Turkcell",
+          "report_type": "annual_report",
+          "period_start_year": null,
+          "period_end_year": 2023,
+          "language": "en",
+          "latest": false,
+          "financial_scope": "prefer_consolidated",
+          "country": null
+        },
+        "diagnostics_complete": true,
+        "mode": "identical_retry",
+        "browser_elapsed_ms": 1961,
+        "delivery": null,
+        "http_attempts": [],
+        "pdf_reuse": []
+      },
+      {
+        "id": "11fec72f-1a94-4354-8650-4f95cf3f17f5",
+        "status": "completed",
+        "cache_hit": true,
+        "elapsed_ms": 2.78,
+        "provider_usage": {
+          "exa": 0,
+          "groq": 0,
+          "embedding": 0
+        },
+        "stage_summary": {
+          "history_start": {
+            "count": 1,
+            "elapsed_ms": 0.02
+          },
+          "request_validation_auth": {
+            "count": 1,
+            "elapsed_ms": 226
+          },
+          "service_http_attempt": {
+            "count": 1,
+            "elapsed_ms": 223.59,
+            "http_status_counts": {
+              "200": 1
+            },
+            "bytes": 1046
+          },
+          "task_queue_wait": {
+            "count": 1,
+            "elapsed_ms": 0.01
+          },
+          "interpretation": {
+            "count": 1,
+            "elapsed_ms": 0.73
+          },
+          "query_lock_wait": {
+            "count": 1,
+            "elapsed_ms": 0
+          },
+          "company_lookup": {
+            "count": 1,
+            "elapsed_ms": 0.06
+          },
+          "catalogue": {
+            "count": 1,
+            "elapsed_ms": 0.13
+          },
+          "agent_total": {
+            "count": 1,
+            "elapsed_ms": 1.28
+          },
+          "history_finish": {
+            "count": 1,
+            "elapsed_ms": 0.21
+          },
+          "execution_total": {
+            "count": 1,
+            "elapsed_ms": 4.23
+          }
+        },
+        "interpreted_request": {
+          "company_query": "Turkcell",
+          "report_type": "annual_report",
+          "period_start_year": null,
+          "period_end_year": 2023,
+          "language": "en",
+          "latest": false,
+          "financial_scope": "prefer_consolidated",
+          "country": null
+        },
+        "diagnostics_complete": true,
+        "mode": "subsequent_cache",
+        "browser_elapsed_ms": 1399,
+        "delivery": null,
+        "http_attempts": [],
+        "pdf_reuse": []
+      },
+      {
+        "id": "d2d09677-7ef8-4406-b813-5fb2ff54615d",
+        "status": "completed",
+        "cache_hit": false,
+        "elapsed_ms": 44649.32,
+        "provider_usage": {
+          "exa": 2,
+          "groq": 0,
+          "embedding": 1
+        },
+        "stage_summary": {
+          "history_start": {
+            "count": 1,
+            "elapsed_ms": 0.02
+          },
+          "request_validation_auth": {
+            "count": 1,
+            "elapsed_ms": 253.47
+          },
+          "service_http_attempt": {
+            "count": 3,
+            "elapsed_ms": 1243.52,
+            "http_status_counts": {
+              "200": 3
+            },
+            "bytes": 62691
+          },
+          "task_queue_wait": {
+            "count": 1,
+            "elapsed_ms": 0.01
+          },
+          "interpretation": {
+            "count": 1,
+            "elapsed_ms": 0.34
+          },
+          "query_lock_wait": {
+            "count": 1,
+            "elapsed_ms": 0
+          },
+          "company_lookup": {
+            "count": 1,
+            "elapsed_ms": 0.03
+          },
+          "catalogue": {
+            "count": 1,
+            "elapsed_ms": 0.02
+          },
+          "provider_attempt": {
+            "count": 2,
+            "elapsed_ms": 992.74
+          },
+          "provider": {
+            "count": 2,
+            "elapsed_ms": 992.8
+          },
+          "candidate_count": {
+            "count": 2,
+            "elapsed_ms": 0.02
+          },
+          "candidate_ranking": {
+            "count": 13,
+            "elapsed_ms": 36.55
+          },
+          "http_headers": {
+            "count": 6,
+            "elapsed_ms": 2.83
+          },
+          "response_decode": {
+            "count": 6,
+            "elapsed_ms": 39.14
+          },
+          "http_attempt": {
+            "count": 6,
+            "elapsed_ms": 19000.25,
+            "http_status_counts": {
+              "200": 6
+            },
+            "bytes": 6006843
+          },
+          "http_response": {
+            "count": 6,
+            "elapsed_ms": 19000.75
+          },
+          "http_fetch": {
+            "count": 6,
+            "elapsed_ms": 19004.06
+          },
+          "official_page": {
+            "count": 5,
+            "elapsed_ms": 5503.42
+          },
+          "page_inspection_reuse": {
+            "count": 2,
+            "elapsed_ms": 0
+          },
+          "pdf_parse_extract": {
+            "count": 3,
+            "elapsed_ms": 14798.47
+          },
+          "pdf_content": {
+            "count": 3,
+            "elapsed_ms": 21377.18
+          },
+          "pdf_verification": {
+            "count": 3,
+            "elapsed_ms": 35935.77
+          },
+          "financial_audit_verification": {
+            "count": 1,
+            "elapsed_ms": 707.71
+          },
+          "embedding": {
+            "count": 1,
+            "elapsed_ms": 2167.35
+          },
+          "catalogue_publish": {
+            "count": 1,
+            "elapsed_ms": 2168.69
+          },
+          "agent_total": {
+            "count": 1,
+            "elapsed_ms": 44653.71
+          },
+          "history_finish": {
+            "count": 1,
+            "elapsed_ms": 0.41
+          },
+          "execution_total": {
+            "count": 1,
+            "elapsed_ms": 44657.75
+          }
+        },
+        "interpreted_request": {
+          "company_query": "Turkcell",
+          "report_type": "annual_report",
+          "period_start_year": null,
+          "period_end_year": 2023,
+          "language": "en",
+          "latest": false,
+          "financial_scope": "prefer_consolidated",
+          "country": null
+        },
+        "diagnostics_complete": true,
+        "mode": "fresh_sources",
+        "browser_elapsed_ms": 46412,
+        "delivery": {
+          "destinations": [
+            {
+              "key": "balance_sheet",
+              "physical_page": 206,
+              "matches": true
+            },
+            {
+              "key": "income_statement",
+              "physical_page": 208,
+              "matches": true
+            },
+            {
+              "key": "cash_flows",
+              "physical_page": 211,
+              "matches": true
+            },
+            {
+              "key": "notes",
+              "physical_page": 212,
+              "matches": true
+            },
+            {
+              "key": "audit_opinion",
+              "physical_page": 202,
+              "matches": true
+            }
+          ],
+          "preview_sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+          "open_sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+          "download_sha256": "4d0e596c190f34863afb95ef09f105109851e2a8cdefb2f6a803bfeb16b54ae2",
+          "equal_verified_bytes": true
+        },
+        "http_attempts": [
+          {
+            "stage": "http_attempt",
+            "offset_ms": 623.99,
+            "elapsed_ms": 2015.26,
+            "hostname": "www.turkcell.com.tr",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 656379,
+            "encoded_bytes": 142670,
+            "phase": "body",
+            "dns_ms": 1.24,
+            "connect_ms": 675.4,
+            "headers_ms": 899.27,
+            "content_length": 142670,
+            "content_encoding": "gzip",
+            "content_type": "text/html",
+            "first_body_byte_ms": 899.46,
+            "body_ms": 1109.56,
+            "decode_ms": 10.97,
+            "idle_ms": 0.71
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 3568.8,
+            "elapsed_ms": 1563.41,
+            "hostname": "ffo3gv1cf3ir.merlincdn.net",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 629893,
+            "encoded_bytes": 629893,
+            "phase": "body",
+            "dns_ms": 10.66,
+            "connect_ms": 345.32,
+            "headers_ms": 550.57,
+            "content_length": 629893,
+            "content_encoding": "identity",
+            "content_type": "application/pdf",
+            "first_body_byte_ms": 550.68,
+            "body_ms": 999.68,
+            "decode_ms": 0.11,
+            "idle_ms": 0.05
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 10749.44,
+            "elapsed_ms": 2859.55,
+            "hostname": "ffo3gv1cf3ir.merlincdn.net",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 659643,
+            "encoded_bytes": 659643,
+            "phase": "body",
+            "dns_ms": 1196.03,
+            "connect_ms": 1856.82,
+            "headers_ms": 2069.04,
+            "content_length": 659643,
+            "content_encoding": "identity",
+            "content_type": "application/pdf",
+            "first_body_byte_ms": 2069.19,
+            "body_ms": 789.94,
+            "decode_ms": 0.12,
+            "idle_ms": 0.03
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 17357.7,
+            "elapsed_ms": 1239.56,
+            "hostname": "www.turkcell.com.tr",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 549092,
+            "encoded_bytes": 133631,
+            "phase": "body",
+            "dns_ms": 3.26,
+            "connect_ms": 430.6,
+            "headers_ms": 643.32,
+            "content_length": 133631,
+            "content_encoding": "gzip",
+            "content_type": "text/html",
+            "first_body_byte_ms": 643.61,
+            "body_ms": 594.98,
+            "decode_ms": 8.02,
+            "idle_ms": 1.26
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 18683.28,
+            "elapsed_ms": 1217.34,
+            "hostname": "www.turkcell.com.tr",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 451250,
+            "encoded_bytes": 123383,
+            "phase": "body",
+            "dns_ms": 2.37,
+            "connect_ms": 466.74,
+            "headers_ms": 666.74,
+            "content_length": 123383,
+            "content_encoding": "gzip",
+            "content_type": "text/html",
+            "first_body_byte_ms": 669.58,
+            "body_ms": 549.99,
+            "decode_ms": 17.92,
+            "idle_ms": 0.26
+          },
+          {
+            "stage": "http_attempt",
+            "offset_ms": 20348.46,
+            "elapsed_ms": 10105.13,
+            "hostname": "s.turkcell.com.tr",
+            "redirect_count": 0,
+            "status": 200,
+            "bytes": 3060586,
+            "encoded_bytes": 3060586,
+            "phase": "body",
+            "dns_ms": 3.95,
+            "connect_ms": 412.77,
+            "headers_ms": 617.77,
+            "content_length": 3060586,
+            "content_encoding": "identity",
+            "content_type": "application/pdf",
+            "first_body_byte_ms": 617.91,
+            "body_ms": 9479.61,
+            "decode_ms": 1.89,
+            "idle_ms": 0.07
+          }
+        ],
+        "pdf_reuse": []
+      }
+    ]
+  },
+  "content": {
+    "complete": true,
+    "basis": "consolidated",
+    "period": "2023",
+    "page_count": 352,
+    "bytes": 3060586,
+    "sha256_matches": true,
+    "sections": {
+      "balance_sheet": {
+        "physical_page": 206,
+        "matches_stored_destination": true,
+        "text_excerpt": "F-6 \nTURKCELL ILETISIM HIZMETLERI AS \nCONSOLIDATED STATEMENT OF FINANCIAL POSITION \nAs at 31 December 2023 \n(All amounts disclosed in the consolidated financial statements and notes have been rounded off to the nearest thousand currency units \nand are expressed in terms of purchasing power of Turkish Lira as of 31 December 2023 unless otherwise stated.) \n \n \n \n \n \n    Notes     31 December 2023    31 December 2022\nAssets \n \nProperty, plant and equipment \n12\n \n 66,650,246\n71,494,396\nRight-of-use assets \n16\n \n 6,136,092\n8,054,305\nIntangible assets \n13\n \n 58,511,397\n61,498,735\nInvestment properties \n15\n \n 142,365\n179,085\nTrade receivables \n19\n \n 325,862\n492,274\nReceivables from financial services \n20\n \n 593,550\n469,830\nContract assets \n21\n \n 101,281\n110,487\nFinancial assets at fair value through other comprehensive income\n24\n \n 106,023\n3,049,667\nFinancial assets at fair value through profit or loss \n24\n \n 541,490\n426,147\nDeferred tax assets \n18\n \n 1,128,749\n2,732,413\nInvestments in equity accounted associate and joint venture\n40 \n 5,869,618\n3,801,087\nOther non-current assets \n17\n \n 4,43"
+      },
+      "income_statement": {
+        "physical_page": 208,
+        "matches_stored_destination": true,
+        "text_excerpt": "F-8 \nTURKCELL ILETISIM HIZMETLERI AS \n \nCONSOLIDATED STATEMENT OF PROFIT OR LOSS \nFor the year ended 31 December 2023 \n(All amounts disclosed in the consolidated financial statements and notes have been rounded off to the nearest thousand currency units \nand are expressed in terms of purchasing power of Turkish Lira as of 31 December 2023 unless otherwise stated.) \n \n \n \n \n \n \nRepresented (*) \nRepresented (*) \n \n    \nNotes \n    31 December 2023     31 December 2022    31 December 2021\n \n \n \n \n \n \n \n \n \nRevenue \n6\n102,962,781  \n 90,206,307\n105,251,583\nRevenue from financial services \n6\n4,153,403  \n 3,280,539\n3,348,061\nTotal revenue \n  \n 107,116,184  \n 93,486,846\n 108,599,644\n  \n \nCost of revenue \n11\n(82,240,256)  \n (80,360,678)\n(85,135,182)\nCost of revenue from financial services \n11\n(2,177,779)  \n (1,320,251)\n(1,002,885)\nTotal cost of revenue \n  \n (84,418,035)  \n (81,680,929)\n (86,138,067)\n  \n \nGross profit  \n20,722,525  \n 9,845,629\n20,116,401\nGross profit from financial services \n1,975,624  \n 1,960,288\n2,345,176\nTotal gross profit \n  \n 22,698,149  \n 11,805,917\n 22,461,577\n  \n \nOther"
+      },
+      "cash_flows": {
+        "physical_page": 211,
+        "matches_stored_destination": true,
+        "text_excerpt": "F-11 \nTURKCELL ILETISIM HIZMETLERI AS \n \nCONSOLIDATED STATEMENT OF CASH FLOWS \nFor the year ended 31 December 2023 \n(All amounts disclosed in the consolidated financial statements and notes have been rounded off to the nearest thousand currency units and are expressed in terms of \npurchasing power of Turkish Lira as of 31 December 2023 unless otherwise stated.) \n \n \n \n \n \n \n31 December \n \n31 December \n \n31 December \n \n     \nNote \n     \n2023 \n     \n2022 \n     \n2021 \nCash flows from operating activities: \n  \n  \n  \n  \nProfit for the year from continuing operations \n \n10,562,572  \n 6,036,486 \n6,416,898\nDiscontinued operations \n \n1,969,674  \n 842,370 \n718,727\nProfit for the year \n 12,532,246   \n 6,878,856\n 7,135,625\n \n \nAdjustments for: \n  \nDepreciation and impairment of property, plant and equipment and investment properties\n12-15\n11,971,461   \n 15,034,317\n14,171,912\nAmortization of intangible assets and right-of-use assets \n13-16\n21,495,684   \n 20,160,690\n19,698,077\nImpairment on property, plant and equipment and intangible asset \n12-13\n(1,421) \n 391,616\n32,204\nNet finance expense \n2,70"
+      },
+      "notes": {
+        "physical_page": 212,
+        "matches_stored_destination": true,
+        "text_excerpt": "F-12 \nTURKCELL ILETISIM HIZMETLERI AS \nNOTES TO THE CONSOLIDATED FINANCIAL STATEMENTS \nAs at and for the year ended 31 December 2023 \n(All amounts disclosed in the consolidated financial statements and notes have been rounded off to the nearest thousand currency units \nand are expressed in terms of purchasing power of Turkish Lira as of 31 December 2023 unless otherwise stated.) \n \nNotes to the consolidated financial statements \n    \nPage\n1. \nReporting entity \nF-13\n2. \nBasis of preparation and summary of material accounting policies\nF-15\n3. \nBusiness combinations \nF-45\n4. \nFinancial risk management \nF-46\n5. \nSegment information \nF-48\n6. \nRevenue \nF-51\n7. \nOther income and expense \nF-53\n8. \nEmployee benefit expenses \nF-54\n9. \nFinance income and costs \nF-54\n10. \nIncome tax expense \nF-55\n11. \nExpenses by nature \nF-58\n12. \nProperty, plant and equipment\nF-59\n13. \nIntangible assets \nF-60\n14. \nImpairment of non \u2013 financial assets \nF-62\n15. \nInvestment properties \nF-62\n16. \nRight-of-use assets \nF-64\n17. \nOther assets \nF-64\n18. \nDeferred tax assets and liabilities \nF-65\n19. \nTrade receivables"
+      },
+      "audit_opinion": {
+        "physical_page": 202,
+        "matches_stored_destination": true,
+        "text_excerpt": "F-2 \nReport of Independent Registered Public Accounting Firm \nTo the Shareholders and the Board of Directors of Turkcell Iletisim Hizmetleri A.S. \nOpinion on the Financial Statements \nWe have audited the accompanying consolidated statement of financial position of Turkcell \u0130leti\u015fim Hizmetleri A.\u015e. (the Company) as \nof December 31, 2023, the related consolidated statements of profit or loss, other comprehensive income, changes in equity and cash \nflows for the year then ended, and the related notes (collectively referred to as the \u201cconsolidated financial statements\u201d). In our opinion, \nthe consolidated financial statements present fairly, in all material respects, the financial position of the Company at December 31, \n2023, and the results of its operations and its cash flows for the year then ended in conformity with International Financial Reporting \nStandards as issued by the International Accounting Standards Board. \nWe also have audited, in accordance with the standards of the Public Company Accounting Oversight Board (United States) \n(PCAOB), the Company\u2019s internal control over f"
+      }
+    }
+  },
+  "validation": {
+    "backend_passed": 125,
+    "backend_skipped": 1,
+    "skip_reason": "opt-in real two-account Supabase auth/RLS check",
+    "backend_log": ".local/pdf-retrieval-backend-final.log",
+    "browser_fixture_passed": 8,
+    "ruff": "passed",
+    "javascript_syntax": "passed",
+    "live_browser_page_errors": 0,
+    "live_pdf_controls_equal": true,
+    "financial_destinations_checked": [
+      206,
+      208,
+      211,
+      212,
+      202
+    ]
+  }
+}

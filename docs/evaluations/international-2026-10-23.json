@@ -1,0 +1,13 @@
+{
+  "description": "User-reported cases, 23 October 2026. No report URLs are seeded. Defaults mean English and prefer consolidated.",
+  "cases": [
+    {"query": "Apple 2023 annual report"},
+    {"query": "Sasol 2024 annual report"},
+    {"query": "Avianca 2024 annual report"},
+    {"query": "Limak Çimento 2024 annual report", "filters": {"country": "TR", "language": "en", "financial_scope": "prefer_consolidated"}},
+    {"query": "Aeroméxico 2023 annual report"},
+    {"query": "Turkcell 2023 annual report"},
+    {"query": "Tecpetrol 2023 annual report"},
+    {"query": "Kosmos Energy 2022 annual report"}
+  ]
+}

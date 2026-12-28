@@ -1,0 +1,45 @@
+[project]
+name = "investor-doc-finder"
+version = "0.1.0"
+description = "A bounded agent for verified official annual reports"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi==0.143.0",
+  "uvicorn==0.54.0",
+  "pydantic==2.14.1",
+  "pydantic-settings==2.15.0",
+  "httpx==0.28.1",
+  "aiohttp==3.14.5",
+  "yarl==1.25.1",
+  "pymupdf==1.28.2",
+  "beautifulsoup4==4.15.0",
+  "tldextract==5.4.0",
+  "langdetect==1.0.9",
+]
+
+[project.optional-dependencies]
+embeddings = ["fastembed==0.9.1"]
+
+[dependency-groups]
+dev = ["pytest==9.1.1", "pytest-asyncio==1.4.0", "ruff==0.17.0", "respx==0.23.1"]
+
+[tool.uv]
+package = false
+# Security floors for transitive dependencies; retain their normal dependency paths.
+constraint-dependencies = ["certifi>=2026.10.19", "filelock>=4.3.0", "pillow>=13.0.0", "opentelemetry-api>=1.45.2", "soupsieve>=4.0"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "live: requires explicitly enabled network credentials; never fixture proof",
+  "live_auth: requires two configured test accounts and migrated database",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

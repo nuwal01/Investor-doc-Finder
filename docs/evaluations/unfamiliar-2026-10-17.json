@@ -1,0 +1,12 @@
+{
+  "frozen_at": "2026-10-17",
+  "baseline_policy": "idf-pdf-v7",
+  "rule": "Frozen before production edits. References are independent evaluator evidence; only queries are passed to the application. Never import this file in production.",
+  "cases": [
+    {"region":"India","query":"Madhya Bharat Agro Products Limited FY 2023–2024 annual report","language":"en","period_end":"2024-03-31","reference":"https://archives.nseindia.com/annual_reports/AR_25016_MBAPL_2023_2024_20082024155721.pdf","expected":"Complete annual report enclosed after exchange submission letter; company URL may be stale."},
+    {"region":"Türkiye","query":"Koç Holding 2023 faaliyet raporu in Turkish","language":"tr","period_end":"2023-12-31","reference":"https://cdn.koc.com.tr/cmscontainer/kocholding/media/koc/03yatirimci-iliskileri/raporlar/faaliyet-raporları/koc-holding-2023-faaliyet-raporu.pdf?ext=.pdf","expected":"Turkish annual report with consolidated financial statements; independently corroborated by KAP notification 1261738."},
+    {"region":"Saudi Arabia","query":"أرامكو السعودية 2023 التقرير السنوي in Arabic","language":"ar","period_end":"2023-12-31","reference":"https://www.aramco.com/-/media/publications/corporate-reports/annual-reports/saudi-aramco-ara-2023-arabic.pdf","expected":"Arabic complete annual report, not the separately listed financial-statements extract or sustainability report."},
+    {"region":"North America","query":"Royal Bank of Canada 2023 annual report","language":"en","period_end":"2023-10-31","reference":"https://www.rbc.com/investor-relations/_assets-custom/pdf/ar_2023_e.pdf","expected":"Complete annual report and consolidated financial statements; abbreviated domain."},
+    {"region":"Japan","query":"トヨタ自動車株式会社 2024 有価証券報告書 in Japanese","language":"ja","period_end":"2024-03-31","reference":"https://global.toyota/pages/global_toyota/ir/library/securities-report/archives/archives_2024_03.pdf","expected":"Japanese annual securities report, including consolidated statements and audit, rather than a financial-statement-free integrated report."}
+  ]
+}

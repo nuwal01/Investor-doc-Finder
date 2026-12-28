@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {"query": "Sasol 2024 annual report", "filters": {}},
+    {"query": "Turkcell 2023 annual report", "filters": {}},
+    {"query": "Kosmos Energy 2022 annual report", "filters": {}},
+    {"query": "Krishana Phoschem Limited FY 2023-2024 annual report", "filters": {}},
+    {"query": "Tecpetrol 2024 annual report", "filters": {}},
+    {"query": "Apple 2023 annual report", "filters": {}},
+    {"query": "Avianca 2024 annual report", "filters": {}},
+    {"query": "Limak Çimento 2024 annual report", "filters": {"country": "TR", "language": "en", "financial_scope": "prefer_consolidated"}},
+    {"query": "Aeroméxico 2023 annual report", "filters": {}}
+  ]
+}

@@ -1,0 +1,26 @@
+# Allowlist: env files, credentials, Git, local results and caches never enter context.
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!.python-version
+!src/
+!src/**/
+!src/**/*.py
+!scripts/
+!scripts/render_official_page.mjs
+!scripts/ocr_native.mjs
+!scripts/ocr_windows.ps1
+!scripts/check_embeddings.py
+!scripts/check_production_runtime.py
+!scripts/start_production.py
+!scripts/batch4_fixture_api.py
+!scripts/check_batch4_load.py
+!scripts/check_browser_startup_cohort.py
+!scripts/run_linux_validation.sh
+!web/
+!web/package.json
+!web/package-lock.json
+!tests/
+!tests/**/
+!tests/**/*.py

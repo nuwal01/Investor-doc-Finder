@@ -1,0 +1,10 @@
+{
+  "name": "idf-database-verification",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test policies.test.mjs inspection.test.mjs recovery.test.mjs" },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.9",
+    "@electric-sql/pglite-pgvector": "0.0.10"
+  }
+}
