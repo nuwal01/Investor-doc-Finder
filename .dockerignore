@@ -18,6 +18,7 @@
 !scripts/check_batch4_load.py
 !scripts/check_browser_startup_cohort.py
 !scripts/run_linux_validation.sh
+!scripts/check_linux_runtime.py
 !web/
 !web/package.json
 !web/package-lock.json

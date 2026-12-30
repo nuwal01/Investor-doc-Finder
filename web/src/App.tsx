@@ -47,6 +47,7 @@ export default function App() {
     }
     sessionRejected.addEventListener('signed-in', signedIn);
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+      if (!active) return;
       eventReceived = true;
       if (next && next.access_token === rejectedToken.current) return;
       if (event === 'PASSWORD_RECOVERY' && next) unlockWorkspace(next);
@@ -55,7 +56,7 @@ export default function App() {
       setRecoveryUser(previous => previous === next?.user.id ? previous : null);
       if (event === 'PASSWORD_RECOVERY' && next) {
         setRecoveryUser(next.user.id); setAuthMode('update'); setAuthError('');
-      } else if (event === 'SIGNED_IN') {
+      } else if (event === 'SIGNED_IN' && !authCallbackError) {
         setAuthError('');
       } else if (!next) { setRecoveryUser(null); setAuthMode(null); }
     });
@@ -63,6 +64,10 @@ export default function App() {
       if (!active || eventReceived) return;
       if (error) setAuthError(authCallbackError || 'Unable to restore your session. Please sign in again.');
       accept(error || workspaceLocked() ? null : data.session);
+    }).catch(() => {
+      if (!active || eventReceived) return;
+      setAuthError(authCallbackError || 'Unable to restore your session. Please try again.');
+      accept(null);
     });
     return () => { active = false; subscription.unsubscribe(); sessionRejected.removeEventListener('rejected', rejected); sessionRejected.removeEventListener('signed-in', signedIn); };
   }, []);
@@ -77,6 +82,7 @@ export default function App() {
     if (error) setAuthError('Private workspace hidden. Sign out could not be confirmed; please retry when connected.');
     else { setSession(null); setAuthError(''); }
   }
+  if (loading) return <p role="status">Loading account...</p>;
   return <>
     <Workspace key={session?.user.id ?? 'visitor'} session={session} authLoading={loading} authError={authError} onAuth={setAuthMode} onSignOut={() => void signOut()} />
     {authMode && <AuthDialog key={`auth:${session?.user.id ?? 'visitor'}`} mode={authMode} onMode={setAuthMode} onClose={() => { setAuthMode(null); setRecoveryUser(null); }} recoveryOwner={session && recoveryUser === session.user.id ? recoveryUser : null} />}
@@ -127,7 +133,7 @@ function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
       api<HistoryItem[]>('/history', { signal: controller.signal }),
       api<SavedItem[]>('/saved', { signal: controller.signal }),
     ]).then(([nextHistory, nextSaved]) => { setHistory(nextHistory); setSaved(nextSaved); }).catch(cause => {
-      if (cause.name !== 'AbortError') setListError(errorMessage(cause));
+      if (cause.name !== 'AbortError') setListError('Could not load your private workspace. ' + errorMessage(cause));
     }).finally(() => { if (!controller.signal.aborted) setListLoading(false); });
     return () => controller.abort();
   }, [signedIn, refresh]);
@@ -167,6 +173,7 @@ function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
     const cleaned = value.trim();
     if (!cleaned || busy) return;
     setQuery(cleaned); setView('search');
+    if (authLoading) return;
     if (!session) { onAuth('login'); return; }
     setTask(null); setAnswer(''); setPollUnavailable(false);
     let constraints;
@@ -227,7 +234,7 @@ function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
       </div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={13} /><strong>{view === 'search' ? 'Find a report' : view === 'saved' ? 'Saved reports' : 'Search history'}</strong></div><span className="topbar-tag"><span />Annual reports, simplified</span>{session ? <button className="top-signout icon-button" aria-label="Sign out" onClick={onSignOut}><LogOut size={17} /></button> : <button className="top-signin text-button" onClick={() => onAuth('login')}>Sign in<ArrowUpRight size={14} /></button>}</header>
+      <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={13} /><strong>{view === 'search' ? 'Find a report' : view === 'saved' ? 'Saved reports' : 'Search history'}</strong></div><span className="topbar-tag"><span />Annual reports, simplified</span>{session ? <button className="top-signout icon-button" aria-label="Sign out" onClick={onSignOut}><LogOut size={17} /></button> : <button disabled={authLoading} className="top-signin text-button" onClick={() => onAuth('login')}>Sign in<ArrowUpRight size={14} /></button>}</header>
       <main id="main" className="main-content">
         {authError && <p className="notice error" role="alert">{authError}</p>}
         {view === 'search' ? <>
@@ -248,7 +255,7 @@ function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
             {!task.report && !isRunning(task) && Boolean(task.official_report_pages?.length) && <aside className="notice" aria-label="Official report pages"><h3>Official report pages</h3><p>You can read the company's report material here. A downloadable annual-report PDF has not been verified.</p>{task.official_report_pages?.filter(page => safeLink(page.url)).map(page => <p key={page.url}><a href={safeLink(page.url)} target="_blank" rel="noopener noreferrer">Open official report page: {page.title}<ArrowUpRight size={14} /></a></p>)}</aside>}
           </section>}
           {!task && !submitting && <section className="how-it-works"><div className="section-heading"><h2>A little less digging. A lot more clarity.</h2><span>HOW IT WORKS</span></div><div className="feature-grid"><Feature icon={<Globe2 size={20} />} number="01" title="Straight to the source" text="We look for the report on the company’s official investor relations pages." /><Feature icon={<ShieldCheck size={20} />} number="02" title="The details, verified" text="Company, reporting year, language, and actual PDF content — checked before delivery." /><Feature icon={<FolderOpen size={20} />} number="03" title="Ready for your research" text="Preview the PDF, download a copy, or save it to your personal collection." /></div><div className="research-note"><div className="note-symbol">“</div><p>The right document is a better<br /><em>place to begin.</em></p><span>YOUR RESEARCH.<br />A CLEARER START.</span></div></section>}
-        </> : <section className="library"><p className="eyebrow">YOUR PERSONAL WORKSPACE</p><h1>{view === 'saved' ? 'Keep the important ones.' : 'Pick up where you left off.'}</h1><p className="library-description">{view === 'saved' ? 'Your saved annual reports, together in one place.' : 'Your searches are private and visible only to your account.'}</p>{!session ? <EmptyState icon={<LockKeyhole size={26} />} title={view === 'saved' ? 'A home for your reports' : 'Your research trail starts here'} description="Sign in to keep your reports and search history in your personal workspace." action={<button className="button primary" onClick={() => onAuth('login')}>Sign in<ArrowRight size={16} /></button>} /> : <>{listError && <div className="notice error" role="alert">{listError}<button className="text-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></div>}{listLoading && <p className="muted" role="status">Loading your workspace…</p>}{view === 'saved' ? saved.length ? <div className="saved-list">{saved.map(item => <ReportCard key={`${item.report.id}:${item.report.sha256}:${reportIsVerified(item.report)}`} report={item.report} saved onSave={toggleSave} authenticated={signedIn} />)}</div> : !listLoading && !listError && <EmptyState icon={<Bookmark size={28} />} title="Your next good find belongs here" description="Save a report from any search result. It will be waiting for you here." action={<button className="button primary" onClick={newSearch}>Find a report<ArrowRight size={16} /></button>} /> : history.length ? <div className="history-list">{history.map(item => <article className="history-item" key={item.id}><span className="history-icon"><Clock3 size={19} /></span><button className="history-open" onClick={() => { setView('search'); setError(''); setAnswer(''); setQuery(item.query); setTask(historyTask(item)); }}><strong>{item.query}</strong><span>{displayDate(item.created_at)}<span>·</span>{item.report && !reportIsVerified(item.report) ? 'Revalidation required' : !item.report && item.status === 'completed' ? 'Report unavailable' : outcomeLabels[item.status] ?? item.status}</span></button><button className="icon-button delete-history" onClick={() => void deleteHistory(item)} aria-label={`Delete search: ${item.query}`}><Trash2 size={16} /></button><ChevronRight size={17} /></article>)}</div> : !listLoading && !listError && <EmptyState icon={<History size={28} />} title="A fresh page for your research" description="Your searches will appear here after you find your first report." action={<button className="button primary" onClick={newSearch}>Start a search<ArrowRight size={16} /></button>} />}</>}</section>}
+        </> : <section className="library"><p className="eyebrow">YOUR PERSONAL WORKSPACE</p><h1>{view === 'saved' ? 'Keep the important ones.' : 'Pick up where you left off.'}</h1><p className="library-description">{view === 'saved' ? 'Your saved annual reports, together in one place.' : 'Your searches are private and visible only to your account.'}</p>{authLoading ? <p role="status">Loading account…</p> : !session ? <EmptyState icon={<LockKeyhole size={26} />} title={view === 'saved' ? 'A home for your reports' : 'Your research trail starts here'} description="Sign in to keep your reports and search history in your personal workspace." action={<button className="button primary" onClick={() => onAuth('login')}>Sign in<ArrowRight size={16} /></button>} /> : <>{listError && <div className="notice error" role="alert">{listError}<button className="text-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></div>}{listLoading && <p className="muted" role="status">Loading your workspace…</p>}{view === 'saved' ? saved.length ? <div className="saved-list">{saved.map(item => <ReportCard key={`${item.report.id}:${item.report.sha256}:${reportIsVerified(item.report)}`} report={item.report} saved onSave={toggleSave} authenticated={signedIn} />)}</div> : !listLoading && !listError && <EmptyState icon={<Bookmark size={28} />} title="Your next good find belongs here" description="Save a report from any search result. It will be waiting for you here." action={<button className="button primary" onClick={newSearch}>Find a report<ArrowRight size={16} /></button>} /> : history.length ? <div className="history-list">{history.map(item => <article className="history-item" key={item.id}><span className="history-icon"><Clock3 size={19} /></span><button className="history-open" onClick={() => { setView('search'); setError(''); setAnswer(''); setQuery(item.query); setTask(historyTask(item)); }}><strong>{item.query}</strong><span>{displayDate(item.created_at)}<span>·</span>{item.report && !reportIsVerified(item.report) ? 'Revalidation required' : !item.report && item.status === 'completed' ? 'Report unavailable' : outcomeLabels[item.status] ?? item.status}</span></button><button className="icon-button delete-history" onClick={() => void deleteHistory(item)} aria-label={`Delete search: ${item.query}`}><Trash2 size={16} /></button><ChevronRight size={17} /></article>)}</div> : !listLoading && !listError && <EmptyState icon={<History size={28} />} title="A fresh page for your research" description="Your searches will appear here after you find your first report." action={<button className="button primary" onClick={newSearch}>Start a search<ArrowRight size={16} /></button>} />}</>}</section>}
         <footer className="page-footer"><span><FileText size={13} />Investor Doc Finder</span><span>Official sources. Clear evidence. Your research.</span><span className="footer-lock"><LockKeyhole size={12} />Private by design</span></footer>
       </main>
     </div>

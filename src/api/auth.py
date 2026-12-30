@@ -1,4 +1,5 @@
 """Validate every protected request with Supabase Auth; never trust decoded JWT claims."""
+import logging
 from dataclasses import dataclass, field
 from uuid import UUID
 
@@ -31,12 +32,19 @@ async def current_user(request: Request, credentials: HTTPAuthorizationCredentia
             f"{settings.supabase_url.rstrip('/')}/auth/v1/user",
             headers={"apikey": settings.supabase_publishable_key, "Authorization": f"Bearer {credentials.credentials}"},
         )
-    except httpx.HTTPError:
-        raise HTTPException(503, "Authentication is temporarily unavailable.") from None
+    except httpx.HTTPError as exc:
+        logging.getLogger(__name__).warning("Auth user lookup failed: %s", type(exc).__name__)
+        raise HTTPException(503, "The backend could not reach Supabase Auth. Please retry shortly.") from None
     if response.status_code in (401, 403):
         raise HTTPException(401, "Your session has expired. Sign in again.", headers={"WWW-Authenticate": "Bearer"})
     if response.status_code != 200:
-        raise HTTPException(503, "Authentication is temporarily unavailable.")
+        status = response.status_code
+        logging.getLogger(__name__).warning("Auth user lookup returned HTTP %d", status)
+        if status == 429:
+            raise HTTPException(429, "Too many session checks. Wait before trying again.")
+        if status >= 500:
+            raise HTTPException(503, "Supabase Auth could not verify your session. Please retry shortly.")
+        raise HTTPException(503, "Unexpected session verification response. Contact support.")
     try:
         payload = response.json()
         if (not isinstance(payload, dict) or not isinstance(payload.get("id"), str)

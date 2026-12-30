@@ -99,7 +99,7 @@ async function checkRejectedPassword(page: Page, endpoint: 'signup' | 'user', la
       await route.fallback();
       return;
     }
-    await route.fulfill({ status: 422, headers: { 'x-supabase-api-version': '2024-01-01' },
+    await route.fulfill({ status: 422, headers: { 'x-supabase-api-version': '2024-01-01', 'access-control-expose-headers': 'x-supabase-api-version' },
       json: { code: 'weak_password', message, weak_password: { reasons: ['pwned'] } } });
   });
   const dialog = page.getByRole('dialog');
@@ -329,7 +329,7 @@ test('signup, recovery and invalid login show appropriate account states', async
   await dialog.getByRole('button', { name: 'Back to sign in' }).click();
   await dialog.getByLabel('Password', { exact: true }).fill('wrong-password');
   await dialog.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(dialog.getByRole('alert')).toContainText('Invalid login credentials');
+  await expect(dialog.getByRole('alert')).toContainText('Invalid email or password');
 });
 
 test('a recovery session can update the password', async ({ page }) => {
@@ -345,6 +345,12 @@ test('a recovery session can update the password', async ({ page }) => {
   await expect(dialog.getByRole('heading', { name: 'Choose a new password.' })).toBeVisible();
   await checkRejectedPassword(page, 'user', 'New password', 'Update password');
   expect(updatedOwner).toBe('');
+  await page.route('**/auth/v1/user*', route => route.fulfill({ status: 422,
+    headers: { 'x-supabase-api-version': '2024-01-01', 'access-control-expose-headers': 'x-supabase-api-version' },
+    json: { code: 'same_password', message: 'fixture' } }), { times: 1 });
+  await dialog.getByLabel('New password').fill('same-fixture-password');
+  await dialog.getByRole('button', { name: 'Update password' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('different from your current password');
   await dialog.getByLabel('New password').fill('updated-fixture-password');
   await dialog.getByRole('button', { name: 'Update password' }).click();
   await expect(dialog.getByRole('status')).toContainText('Your password has been updated');
@@ -670,4 +676,108 @@ test('report issue acknowledgement, deduplication and private status render untr
   await page.getByText('Report an issue', { exact: true }).click();
   await expect(page.locator('.issue-submissions')).toHaveCount(0);
   await expect(page.getByLabel('Optional comment')).toHaveAttribute('maxlength', '2000');
+});
+
+for (const masked of [true, false]) {
+  test(`existing signup gives private guidance and rejects invalid email (masked=${masked})`, async ({ page }) => {
+    await fixture(page);
+    let calls = 0;
+    await page.route('**/auth/v1/signup**', async route => {
+      calls++;
+      expect(new URL(route.request().url()).searchParams.get('redirect_to')).toBe(new URL(page.url()).origin);
+      await route.fulfill(masked ? { json: { id: ids.a, identities: [] } } : {
+        status: 422, headers: { 'x-supabase-api-version': '2024-01-01', 'access-control-expose-headers': 'x-supabase-api-version' },
+        json: { code: 'user_already_exists', message: 'User already registered' },
+      });
+    });
+    await page.goto('/');
+    await page.getByRole('banner').getByText('Sign in').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByText('Create an account').click();
+    const email = dialog.getByLabel('Email address');
+    await email.fill('invalid');
+    await dialog.getByLabel('Password', { exact: true }).fill('fixture-password');
+    await dialog.getByText('Create account', { exact: true }).click();
+    expect(await email.evaluate(el => el.matches(':invalid'))).toBe(true);
+    expect(calls).toBe(0);
+    await email.fill('a@example.test');
+    await dialog.getByText('Create account', { exact: true }).click();
+    await expect(dialog.getByRole('status')).toContainText('Signing up again does not change your password');
+    expect(calls).toBe(1);
+    await expect(page.locator('.account-email')).toHaveCount(0);
+  });
+}
+
+test('confirmation restores the account across reload and logout protects saved reports', async ({ page }) => {
+  await fixture(page);
+  await page.goto(`/#access_token=${jwt(ids.a)}&refresh_token=fixture&expires_in=3600&token_type=bearer&type=signup`);
+  await expect(page.locator('.account-email')).toContainText('a@example.test');
+  await expect(page).not.toHaveURL(/access_token/);
+  await page.reload();
+  await expect(page.locator('.account-email')).toContainText('a@example.test');
+  await page.getByRole('button', { name: 'Saved reports' }).first().click();
+  await expect(page.getByText('Keep the important ones.')).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Saved reports' }).first().click();
+  await expect(page.getByText('A home for your reports')).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(localStorage).some(k => k.endsWith('-auth-token')))).toBe(false);
+});
+
+test('confirmation required, Auth outage and recovery throttling stay distinct', async ({ page }) => {
+  await fixture(page);
+  let calls = 0;
+  const headers = { 'x-supabase-api-version': '2024-01-01', 'access-control-expose-headers': 'x-supabase-api-version' };
+  await page.route('**/auth/v1/token**', route => route.fulfill({ status: 400, headers, json: { code: 'email_not_confirmed', message: 'fixture' } }));
+  await page.route('**/auth/v1/recover**', route => {
+    calls++;
+    return route.fulfill({ status: 429, headers, json: { code: 'over_email_send_rate_limit', message: 'fixture' } });
+  });
+  await page.goto('/');
+  await page.getByRole('banner').getByText('Sign in').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Email address').fill('a@example.test');
+  await dialog.getByLabel('Password', { exact: true }).fill('fixture-password');
+  const submit = dialog.getByText('Sign in', { exact: true });
+  await submit.click();
+  await expect(dialog.getByRole('alert')).toContainText('Confirm your email');
+  await page.route('**/auth/v1/token**', route => route.fulfill({ status: 503, json: { message: 'fixture' } }));
+  await submit.click();
+  await expect(dialog.getByRole('alert')).toContainText('Supabase Auth');
+  await dialog.getByText('Forgot password?').click();
+  await dialog.getByText('Send reset link').click();
+  await expect(dialog.getByRole('alert')).toContainText('Too many recovery requests');
+  await dialog.getByText('Send reset link').click();
+  await expect(dialog.getByRole('status')).toHaveCount(0);
+  expect(calls).toBe(1);
+});
+
+test('private workspace backend failure preserves the signed-in account', async ({ page }) => {
+  await fixture(page);
+  await page.route('**/api/saved', route => route.fulfill({ status: 502, body: 'gateway' }));
+  await page.goto('/'); await login(page);
+  await page.getByRole('button', { name: 'Saved reports' }).first().click();
+  await expect(page.getByText(/Could not load your private workspace.*backend is temporarily unavailable/)).toBeVisible();
+  await expect(page.locator('.account-email')).toContainText('a@example.test');
+});
+
+test('signup returning a session unlocks a previously signed-out workspace', async ({ page }) => {
+  await fixture(page);
+  await page.goto('/');
+  await login(page);
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some(k => k.endsWith('-auth-token')))).toBe(false);
+  await page.route('**/auth/v1/signup**', route => route.fulfill({ json: {
+    access_token: jwt(ids.b), refresh_token: 'signup-fixture', expires_in: 3600, token_type: 'bearer',
+    user: { id: ids.b, email: 'b@example.test', aud: 'authenticated' },
+  } }));
+  await page.getByRole('banner').getByText('Sign in').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Create an account').click();
+  await dialog.getByLabel('Email address').fill('b@example.test');
+  await dialog.getByLabel('Password', { exact: true }).fill('fixture-password');
+  await dialog.getByText('Create account', { exact: true }).click();
+  await expect(page.locator('.account-email')).toContainText('b@example.test');
+  await page.reload();
+  await expect(page.locator('.account-email')).toContainText('b@example.test');
 });

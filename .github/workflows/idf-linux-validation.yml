@@ -1,6 +1,11 @@
 name: IDF manual Linux validation
 on:
   workflow_dispatch:
+    inputs:
+      candidate_sha256:
+        description: Reviewed candidate ZIP SHA-256
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -9,7 +14,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
@@ -21,9 +26,25 @@ jobs:
         run: |
           mkdir -p evidence
           chmod 0777 evidence
+          test "$(uname -m)" = x86_64
+          df -h > evidence/disk-before.txt
           { git rev-parse HEAD; uname -a; cat /etc/os-release; docker version; docker info --format '{{.CgroupVersion}} {{.CgroupDriver}}'; } > evidence/environment.txt
           sha256sum Dockerfile .dockerignore uv.lock web/package-lock.json > evidence/build-inputs.sha256
+      - name: Verify candidate identity
+        env:
+          EXPECTED_SHA256: ${{ inputs.candidate_sha256 }}
+        run: |
+          python3 scripts/package_candidate.py > evidence/candidate.json
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          expected = os.environ['EXPECTED_SHA256']
+          assert re.fullmatch('[0-9a-f]{64}', expected), 'Invalid expected digest'
+          actual = json.loads(Path('evidence/candidate.json').read_text())['sha256']
+          assert actual == expected, 'Checkout differs from reviewed candidate'
+          PY
       - name: Build production and verification targets
+        id: images
         run: |
           docker build --target production --tag idf:production . > evidence/build-production.log 2>&1
           docker build --target verification --tag idf:verification . > evidence/build-verification.log 2>&1
@@ -31,16 +52,22 @@ jobs:
       - name: Offline production capabilities and effective limits
         run: bash scripts/run_linux_validation.sh production smoke
       - name: Linux cold-start cohort A
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
         run: bash scripts/run_linux_validation.sh verification cohort-a
       - name: Chromium namespace and seccomp sandbox status
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
         run: bash scripts/run_linux_validation.sh production sandbox
       - name: Linux cold-start cohort B
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
         run: bash scripts/run_linux_validation.sh verification cohort-b
       - name: Offline backend and lifecycle regression suite
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
         run: bash scripts/run_linux_validation.sh verification tests
-      # No artifact upload: repository identity/visibility and evidence export
-      # must be reviewed before enabling retention on an external service.
+      - name: Retain synthetic qualification evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: idf-linux-${{ github.run_id }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error

@@ -62,6 +62,9 @@ async function workspaceSession(owner = workspaceOwner): Promise<Session> {
   const { data, error } = await supabase.auth.getSession();
   // Do not let a late lookup from a previous account sign out the next one.
   if (workspaceLocked() || owner !== workspaceOwner) throw expired();
+  if (error && (!error.status || error.status >= 500 || error.status === 429)) {
+    throw new ApiError('Session refresh is unavailable. Please retry shortly.', error.status || 503);
+  }
   if (error || !data.session || data.session.user.id !== owner) {
     rejectSession();
     throw expired();
@@ -98,7 +101,7 @@ export async function apiFetch(path: string, options: RequestInit = {}, authenti
     if (authenticated && response.status === 401) rejectSession(requestToken);
     const payload = await response.json().catch(() => null) as { detail?: unknown } | null;
     const structured = payload?.detail && typeof payload.detail === 'object' ? payload.detail as { message?: string } : null;
-    const detail = typeof payload?.detail === 'string' ? payload.detail : structured?.message ?? `The request could not be completed (${response.status}).`;
+    const detail = typeof payload?.detail === 'string' ? payload.detail : structured?.message ?? (response.status >= 500 ? 'The backend is temporarily unavailable. Please try again.' : `The request could not be completed (${response.status}).`);
     throw new ApiError(response.status === 401 ? 'Your session has ended. Please sign in again.' : detail, response.status);
   }
   return response;

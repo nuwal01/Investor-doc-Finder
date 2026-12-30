@@ -13,8 +13,16 @@ import time
 CGROUP = Path('/sys/fs/cgroup')
 
 
+def check_limits(snapshot, interfaces):
+    assert snapshot['memory.max'] == str(4*1024**3)
+    assert snapshot['memory.swap.max'] == '0'
+    assert interfaces == ['lo']
+    quota, period = map(int, snapshot['cpu.max'].split())
+    assert quota == 2*period and snapshot['pids.max'] == '128'
+
+
 def snapshot():
-    names = ('memory.max', 'memory.current', 'memory.peak', 'memory.events',
+    names = ('memory.max', 'memory.swap.max', 'memory.current', 'memory.peak', 'memory.events',
              'cpu.max', 'cpu.stat', 'pids.max', 'pids.current', 'pids.events')
     result = {name: (CGROUP / name).read_text().strip() for name in names}
     totals = dict(VmRSS=0, VmSize=0, Threads=0)
@@ -58,9 +66,8 @@ def main(mode):
     try:
         assert sys.platform == 'linux' and os.getuid() == 10001
         report['before'] = snapshot()
-        assert report['before']['memory.max'] == str(4*1024**3)
-        quota, period = map(int, report['before']['cpu.max'].split())
-        assert quota == 2*period and report['before']['pids.max'] == '128'
+        report['network_interfaces'] = sorted(p.name for p in Path('/sys/class/net').iterdir())
+        check_limits(report['before'], report['network_interfaces'])
         report['inventory'] = inventory()
         report['python_version'] = platform.python_version()
         report['node_version'] = subprocess.check_output(['node', '--version'], text=True, timeout=10).strip()

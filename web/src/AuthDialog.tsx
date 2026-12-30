@@ -4,9 +4,13 @@ import { ArrowRight, LockKeyhole, X } from 'lucide-react';
 import { supabase, unlockWorkspace, updateRecoveryPassword } from './api';
 import { errorMessage } from './types';
 
+let emailRetryAt = 0;
+
 export type AuthMode = 'login' | 'signup' | 'reset' | 'update';
 const titles: Record<AuthMode, string> = { login: 'Welcome back.', signup: 'Make room for better research.', reset: 'Reset your password.', update: 'Choose a new password.' };
 const labels: Record<AuthMode, string> = { login: 'Sign in', signup: 'Create account', reset: 'Send reset link', update: 'Update password' };
+
+const signupHint = 'Check your email for a confirmation link if this is a new account. Already registered? Sign in or use Forgot password. Signing up again does not change your password.';
 
 export function AuthDialog({ mode, onMode, onClose, recoveryOwner }: {
   mode: AuthMode; onMode: (mode: AuthMode) => void; onClose: () => void; recoveryOwner: string | null;
@@ -22,23 +26,32 @@ export function AuthDialog({ mode, onMode, onClose, recoveryOwner }: {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!supabase) return;
+    if (!supabase || busy) return;
+    const emailRequest = mode === 'reset' || mode === 'signup';
+    const limited = mode === 'reset' ? 'Too many recovery requests. Wait before requesting another reset link.' : 'Too many requests. Please wait before trying again.';
+    if (emailRequest && Date.now() < emailRetryAt) { setMessage(''); setError(limited); return; }
     setBusy(true); setError(''); setMessage('');
     try {
       if (mode === 'login') {
         const result = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (result.error) throw result.error;
-        if (result.data.session) unlockWorkspace(result.data.session);
+        if (!result.data.session) throw new Error('No session was returned. Please sign in again.');
+        unlockWorkspace(result.data.session);
         onClose();
       } else if (mode === 'signup') {
         const result = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin } });
         if (result.error) throw result.error;
-        if (result.data.session) onClose();
-        else setMessage('Check your email for a confirmation link, then return here to sign in.');
+        if (result.data.session) {
+          unlockWorkspace(result.data.session);
+          onClose();
+        } else {
+          setPassword('');
+          setMessage(signupHint);
+        }
       } else if (mode === 'reset') {
         const result = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/?auth=recovery` });
         if (result.error) throw result.error;
-        setMessage('If an account exists for that email, a password reset link is on its way.');
+        setMessage('Request accepted. If eligible, check your email for a password reset link.');
       } else {
         if (!recoveryOwner) throw new Error('Open the password reset link from your email to continue.');
         await updateRecoveryPassword(recoveryOwner, password);
@@ -46,7 +59,26 @@ export function AuthDialog({ mode, onMode, onClose, recoveryOwner }: {
         setPassword('');
         window.history.replaceState({}, '', window.location.pathname);
       }
-    } catch (cause) { setError(errorMessage(cause)); }
+    } catch (cause) {
+      const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : undefined;
+      const detail = errorMessage(cause);
+      const status = cause && typeof cause === 'object' && 'status' in cause ? Number(cause.status) : 0;
+      if (mode === 'signup' && (code === 'user_already_exists' || code === 'email_exists' || detail === 'User already registered')) {
+        setPassword('');
+        setMessage(signupHint);
+      } else if (code === 'invalid_credentials' || detail === 'Invalid login credentials') {
+        setError('Invalid email or password. Try again or use Forgot password.');
+      } else if (code === 'email_not_confirmed' || detail === 'Email not confirmed') {
+        setError('Confirm your email using the link in your inbox before signing in.');
+      } else if (status === 429 || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') {
+        if (emailRequest) emailRetryAt = Date.now() + 60_000;
+        setError(limited);
+      } else if (code === 'same_password') setError('Choose a password different from your current password.');
+      else if (code === 'weak_password') setError(detail);
+      else if (mode === 'update' && (status === 401 || status === 403 || code === 'otp_expired')) setError('This reset link is invalid or expired. Request a new link.');
+      else if (status >= 500 || (cause instanceof Error && cause.name === 'AuthRetryableFetchError')) setError('Supabase Auth is unavailable. Please try again shortly.');
+      else setError('Unable to complete this account request. Check your details and try again.');
+    }
     finally { setBusy(false); }
   }
 
@@ -64,10 +96,10 @@ export function AuthDialog({ mode, onMode, onClose, recoveryOwner }: {
         {message && <p role="status" className="notice success">{message}</p>}
         <button className="button primary full-width" disabled={busy || (mode === 'update' && !recoveryOwner)}>{busy ? 'One moment…' : labels[mode]}<ArrowRight size={17} /></button>
       </form>}
-    <div className="auth-switch">
+    <fieldset disabled={busy} className="auth-switch" style={{ border: 0, padding: 0 }}>
       {mode === 'login' && <><button className="text-button" onClick={() => onMode('reset')}>Forgot password?</button><span>New here? <button className="text-button" onClick={() => onMode('signup')}>Create an account</button></span></>}
       {(mode === 'signup' || mode === 'reset') && <button className="text-button" onClick={() => onMode('login')}>Back to sign in</button>}
       {mode === 'update' && <button className="text-button" onClick={onClose}>Return to workspace</button>}
-    </div>
+    </fieldset>
   </dialog>;
 }

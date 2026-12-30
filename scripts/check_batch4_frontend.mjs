@@ -79,6 +79,9 @@ try {
     await expect(dialog).not.toBeVisible();
   };
   await login('a@example.test');
+  await page.reload();
+  await expect(page.locator('.account-email')).toContainText('a@example.test');
+  checks.push('session restored after reload before protected search');
   await page.getByRole('textbox', { name: 'What annual report are you looking for?' }).fill('Acme 2022 annual report');
   await page.getByRole('button', { name: 'Find report', exact: true }).click();
   await expect(page.getByText('Your report is ready', { exact: true })).toBeVisible();

@@ -202,7 +202,7 @@ async def test_redirect_reuse_preserves_encoded_and_decoded_limits(monkeypatch, 
         end_page_reads(token)
 
 
-async def test_documentless_official_page_gets_one_early_alternate_query():
+async def test_documentless_official_page_gets_one_early_alternate_query(monkeypatch):
     from tests.test_agent import make_agent, Search
     from src.memory.catalogue import MemoryCatalogue
     from types import SimpleNamespace
@@ -214,12 +214,19 @@ async def test_documentless_official_page_gets_one_early_alternate_query():
     source = 'https://example.com/investors'
     fetcher = StubFetcher({source: FetchedDocument(source,
         b'<title>Acme Industries</title><a href="/investors/old">Investor archive</a>', 'text/html')})
-    verifier, _ = verifier_for(pdf_bytes(period='2024'), url='https://example.com/annual-report-2024.pdf')
+    # This regression exercises alternate-query scheduling. Real PDF worker startup
+    # competes with the controller's five-second fixture budget under suite load.
+    # PDF content and worker lifecycle have their own integration coverage.
+    verifier, url = verifier_for(pdf_bytes(period='2024'), url='https://example.com/annual-report-2024.pdf')
+    async def verify_fixture_content(fetcher, content, company, request, link_context):
+        return verifier._verify_content(content, company, request, link_context)
+    monkeypatch.setattr('src.runtime.parser.verify_content', verify_fixture_content)
     result = await make_agent(catalog=MemoryCatalogue([Company(name='Acme Industries', official_domains=['example.com'])]),
         search=Discovery(), inspector=OfficialInspector(fetcher), verifier=verifier).run('Acme Industries 2024 annual report')
     assert result.status == TaskStatus.COMPLETED
     assert [row['kind'] for row in result.completed_actions] == ['search', 'inspect', 'search', 'fetch']
     assert result.provider_usage['exa'] == 2
+    assert verifier.fetcher.calls == [url]
 
 
 async def test_diagnostics_are_isolated_and_cancelled_calls_are_finalized():

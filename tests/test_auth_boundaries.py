@@ -100,3 +100,23 @@ def test_account_repr_does_not_include_bearer_or_email():
     user = AuthUser(str(uuid4()), "private-token", "private@example.test")
     assert "private-token" not in repr(user)
     assert "private@example.test" not in repr(user)
+
+
+@pytest.mark.parametrize("status, expected, message", [
+    (None, 503, "could not reach"), (429, 429, "Too many session checks"),
+    (502, 503, "Supabase Auth"), (400, 503, "Unexpected"), (403, 401, "expired"),
+])
+async def test_session_lookup_failure_is_specific_and_private(status, expected, message, caplog):
+    def lookup(request):
+        if status is None:
+            raise httpx.ConnectError("sensitive-fixture")
+        return httpx.Response(status, text="sensitive-fixture")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lookup)) as client:
+        services = SimpleNamespace(settings=settings(), auth_client=client)
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(services=services)))
+        with pytest.raises(HTTPException) as failure:
+            await current_user(request, HTTPAuthorizationCredentials(scheme="Bearer", credentials="sensitive-fixture"))
+        assert failure.value.status_code == expected
+        assert message in failure.value.detail
+        assert "sensitive-fixture" not in failure.value.detail + caplog.text

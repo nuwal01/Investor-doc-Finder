@@ -39,7 +39,7 @@ FROM runtime AS verification
 USER root
 RUN uv sync --frozen --extra embeddings
 COPY tests ./tests
-COPY scripts/batch4_fixture_api.py scripts/check_batch4_load.py scripts/check_browser_startup_cohort.py scripts/run_linux_validation.sh ./scripts/
+COPY scripts/batch4_fixture_api.py scripts/check_batch4_load.py scripts/check_browser_startup_cohort.py scripts/check_linux_runtime.py scripts/run_linux_validation.sh ./scripts/
 USER idf
 ENV IDF_RUN_LIVE_TESTS=0 IDF_RUN_LIVE_AUTH=0 IDF_BROWSER_RUNTIME_TESTS=1
 CMD ["/app/.venv/bin/python", "-m", "pytest", "-q", "-rs", "--tb=short", "-p", "no:cacheprovider"]
