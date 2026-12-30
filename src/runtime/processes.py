@@ -307,6 +307,24 @@ class OwnedProcess:
             self.limited = True
             self._kill_tree()
 
+    def _linux_session_active(self):
+        # SIGKILL delivery is asynchronous. communicate() only waits for the
+        # leader and its pipes, which an OCR grandchild need not inherit.
+        for index, path in enumerate(Path('/proc').iterdir()):
+            if index >= 32768:
+                raise OSError('Process census limit')
+            if not path.name.isdecimal():
+                continue
+            try:
+                fields = (path / 'stat').read_bytes().rsplit(b')', 1)[-1].split()
+            except (FileNotFoundError, ProcessLookupError):
+                continue
+            if len(fields) < 4:
+                raise OSError('Incomplete process status')
+            if fields[3] == str(self.process.pid).encode() and fields[0] != b'Z':
+                return True
+        return False
+
     async def stop(self, graceful_close=None, *, diagnostics=None):
         # Always kill the group/job, even when the direct child already exited.
         try:
@@ -328,6 +346,9 @@ class OwnedProcess:
                     with diagnostics.measure('cleanup_job_wait') if diagnostics else nullcontext():
                         while not self.job.empty():
                             await asyncio.sleep(0.02)
+                elif os.name == 'posix' and Path('/proc').is_dir():
+                    while self._linux_session_active():
+                        await asyncio.sleep(0.02)
         except (TimeoutError, OSError):
             self.capacity.healthy = False
             raise ProviderError('runtime_busy', 'Worker cleanup failed; the service needs a restart.') from None

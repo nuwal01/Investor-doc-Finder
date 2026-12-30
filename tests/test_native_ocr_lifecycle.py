@@ -63,3 +63,18 @@ async def test_owned_ocr_descendant_stops_and_private_files_are_removed(mode):
     assert not process_alive(observed['child'].process.pid)
     assert not observed['folder'].exists()
     assert gate.active == 0 and gate.healthy
+
+
+def test_linux_cleanup_distinguishes_live_session_members(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from src.runtime import processes
+
+    child = SimpleNamespace(process=SimpleNamespace(pid=42))
+    monkeypatch.setattr(processes, 'Path', lambda _: tmp_path)
+    for pid, state, session in [(101, 'Z', 42), (102, 'S', 7)]:
+        folder = tmp_path / str(pid)
+        folder.mkdir()
+        (folder / 'stat').write_bytes(f'{pid} (nested ) name) {state} 1 42 {session}'.encode())
+    assert not OwnedProcess._linux_session_active(child)
+    (tmp_path / '101' / 'stat').write_bytes(b'101 (ocr) R 1 42 42')
+    assert OwnedProcess._linux_session_active(child)
