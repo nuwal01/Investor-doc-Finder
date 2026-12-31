@@ -2,6 +2,10 @@ name: IDF manual Linux validation
 on:
   workflow_dispatch:
     inputs:
+      arm_dependencies_only:
+        description: Isolate native ARM dependency diagnostics
+        type: boolean
+        default: false
       retry_22_only:
         description: Limit compatibility probes to the older Ubuntu runner
         type: boolean
@@ -88,7 +92,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        runner: ${{ fromJSON(inputs.retry_22_only && '["ubuntu-22.04"]' || '["ubuntu-22.04","ubuntu-26.04","ubuntu-24.04-arm"]') }}
+        runner: ${{ fromJSON(inputs.arm_dependencies_only && '["ubuntu-24.04-arm"]' || inputs.retry_22_only && '["ubuntu-22.04"]' || '["ubuntu-22.04","ubuntu-26.04","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -114,6 +118,7 @@ jobs:
         id: build
         run: docker build --target production -t idf:production .
       - name: Probe Chromium and verify cleanup
+        if: "!inputs.arm_dependencies_only"
         run: |
           rc=0
           bash scripts/run_linux_validation.sh production sandbox || rc=$?
