@@ -17,7 +17,7 @@ from src.tools.fetcher import SafeFetcher
 # Keep the real worker limits and inputs. Only emit fixed categories and exit
 # codes for synthetic child processes, never their command lines or raw stderr.
 DIAGNOSE = """
-import subprocess, sys
+import os, subprocess, sys, resource
 from src.runtime import probe_worker
 run = subprocess.run
 def observe(args, **kwargs):
@@ -25,12 +25,20 @@ def observe(args, **kwargs):
     label = 'Arabic Node' if node else 'native child'
     print(label, 'started', flush=True)
     if node:
+        print('AS cap', resource.getrlimit(resource.RLIMIT_AS), flush=True)
         kwargs['stderr'] = subprocess.PIPE
+        variant = sys.argv.pop()
+        if variant in ('arena', 'bounded'):
+            os.environ['MALLOC_ARENA_MAX'] = '2'
+        if variant in ('wasm', 'bounded'):
+            args = [args[0], '--disable-wasm-trap-handler', *args[1:]]
+        if variant == 'bounded':
+            args = [args[0], '--max-old-space-size=128', '--max-semi-space-size=4', '--v8-pool-size=1', *args[1:]]
     result = run(args, **kwargs)
     print(label, 'exit', result.returncode, flush=True)
     if node:
         for marker in (b'Cannot allocate memory', b'out of memory', b'WebAssembly',
-                       b'failed to map', b'virtual memory', b'Fatal process'):
+                       b'failed to map', b'virtual memory', b'Fatal process', b'CodeRange', b'wasm memory', b'ReserveVirtualMemory', b'heap limit', b'WasmCodeManager'):
             if marker.lower() in result.stderr.lower():
                 print('diagnostic', marker.decode(), flush=True)
     return result
@@ -44,7 +52,7 @@ except Exception as exc:
 
 
 async def main():
-    assert platform.machine() == 'aarch64' and os.getuid() == 10001
+    assert platform.machine() in ('aarch64', 'x86_64') and os.getuid() == 10001
     check_limits(snapshot(), sorted(p.name for p in Path('/sys/class/net').iterdir()))
     settings = Settings(_env_file=None, enable_embeddings=True, embedding_local_files_only=True)
     root = Path('/app')
@@ -52,30 +60,41 @@ async def main():
     async with asyncio.timeout(150):
         await EmbeddingClient(settings).embed('Acme annual report 2022 English')
         print('Offline embedding passed', flush=True)
-        gate = resources(fetcher).parser
-        async with gate.slot(), owned_directory('idf-probe-', gate) as directory:
-            folder = Path(directory)
-            (folder / 'request.json').write_text(json.dumps({'memory_mb': settings.parser_memory_mb,
-                'cpu_seconds': settings.parser_cpu_seconds,
-                'tesseract_executable': getattr(settings, 'tesseract_executable', ''),
-                'tesseract_data_dir': getattr(settings, 'tesseract_data_dir', '')}), encoding='utf-8')
-            child = None
-            try:
-                async with asyncio.timeout(settings.parser_timeout_seconds):
-                    child = await OwnedProcess.start(sys.executable, '-c', DIAGNOSE, directory,
-                        capacity=gate, directory=directory, memory_mb=settings.parser_memory_mb,
-                        cpu_seconds=settings.parser_cpu_seconds, stdout=None, cwd=root)
-                    child.process.stdin.write(b'1')
-                    await child.process.stdin.drain()
-                    child.process.stdin.close()
-                    await child.process.wait()
-                    print('OCR exit', child.process.returncode, 'limited', child.limited, flush=True)
-                    if child.limited or child.process.returncode:
-                        raise RuntimeError('OCR runtime probe failed.')
-            finally:
-                if child:
-                    await finish_cleanup(child.stop())
-        print('PDF, English OCR and Arabic engine passed')
+        failures = []
+        for variant in ('baseline', 'wasm', 'arena', 'bounded'):
+            print('variant', variant, flush=True)
+            if not await run_worker(settings, root, fetcher, variant):
+                failures.append(variant)
+        if failures:
+            raise RuntimeError(f'Failed OCR variants: {failures}')
+
+
+async def run_worker(settings, root, fetcher, variant):
+    gate = resources(fetcher).parser
+    async with gate.slot(), owned_directory('idf-probe-', gate) as directory:
+        folder = Path(directory)
+        (folder / 'request.json').write_text(json.dumps({'memory_mb': settings.parser_memory_mb,
+            'cpu_seconds': settings.parser_cpu_seconds,
+            'tesseract_executable': getattr(settings, 'tesseract_executable', ''),
+            'tesseract_data_dir': getattr(settings, 'tesseract_data_dir', '')}), encoding='utf-8')
+        child = None
+        try:
+            async with asyncio.timeout(settings.parser_timeout_seconds):
+                child = await OwnedProcess.start(sys.executable, '-c', DIAGNOSE, directory, variant,
+                    capacity=gate, directory=directory, memory_mb=settings.parser_memory_mb,
+                    cpu_seconds=settings.parser_cpu_seconds, stdout=None, cwd=root)
+                child.process.stdin.write(b'1')
+                await child.process.stdin.drain()
+                child.process.stdin.close()
+                await child.process.wait()
+                print('OCR exit', child.process.returncode, 'limited', child.limited, flush=True)
+                if child.limited or child.process.returncode:
+                    return False
+        finally:
+            if child:
+                await finish_cleanup(child.stop())
+    print('PDF, English OCR and Arabic engine passed')
+    return True
 
 
 if __name__ == '__main__':

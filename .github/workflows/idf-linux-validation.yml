@@ -2,14 +2,6 @@ name: IDF manual Linux validation
 on:
   workflow_dispatch:
     inputs:
-      arm_dependencies_only:
-        description: Isolate native ARM dependency diagnostics
-        type: boolean
-        default: false
-      retry_22_only:
-        description: Limit compatibility probes to the older Ubuntu runner
-        type: boolean
-        default: false
       compatibility_only:
         description: Bounded public runner probes only
         type: boolean
@@ -92,7 +84,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        runner: ${{ fromJSON(inputs.arm_dependencies_only && '["ubuntu-24.04-arm"]' || inputs.retry_22_only && '["ubuntu-22.04"]' || '["ubuntu-22.04","ubuntu-26.04","ubuntu-24.04-arm"]') }}
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -118,7 +110,6 @@ jobs:
         id: build
         run: docker build --target production -t idf:production .
       - name: Probe Chromium and verify cleanup
-        if: "!inputs.arm_dependencies_only"
         run: |
           rc=0
           bash scripts/run_linux_validation.sh production sandbox || rc=$?
@@ -133,11 +124,26 @@ jobs:
           PY
           test -z "$(docker ps -aq --filter name=^/idf-validation-sandbox$)"
           exit "$rc"
-      - name: Independent native ARM dependency checks
-        if: "!cancelled() && steps.build.outcome == 'success' && matrix.runner == 'ubuntu-24.04-arm'"
+      - name: Matched offline OCR diagnostics
+        if: "!cancelled() && steps.build.outcome == 'success'"
         run: |
           timeout -k 15s 4m docker run --rm --network none --memory 4g --memory-swap 4g --cpus 2 --pids-limit 128 \
             --tmpfs /tmp:rw,nosuid,nodev,size=512m,mode=1777 -e PYTHONPATH=/app \
             -v "$PWD/scripts/check_linux_runtime.py:/validation/check_linux_runtime.py:ro" \
             -v "$PWD/.github/probe_arm.py:/validation/probe_arm.py:ro" \
             idf:production /app/.venv/bin/python /validation/probe_arm.py
+      - name: Trace only namespace syscalls in disposable diagnostic image
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: |
+          docker build -t idf:trace - <<'EOF'
+          FROM idf:production
+          USER root
+          RUN apt-get update && apt-get install -y --no-install-recommends strace && rm -rf /var/lib/apt/lists/*
+          USER idf
+          EOF
+          timeout -k 15s 1m docker run --rm --network none --memory 4g --memory-swap 4g --cpus 2 --pids-limit 128 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m,mode=1777 -e PYTHONPATH=/app \
+            -v "$PWD/scripts/check_linux_runtime.py:/validation/check_linux_runtime.py:ro" \
+            -v "$PWD/scripts/check_linux_sandbox.py:/validation/check_linux_sandbox.py:ro" \
+            -v "$PWD/.github/trace_namespaces.py:/validation/trace_namespaces.py:ro" \
+            idf:trace /app/.venv/bin/python /validation/trace_namespaces.py
