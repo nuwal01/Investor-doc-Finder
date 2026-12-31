@@ -1,0 +1,159 @@
+{
+  "skills": {
+    "clerk": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "1ce4e78b0b8c48cab3ffc5777e499970176e0ef6a9f2ebf4539bf1ba7ea3cdcf",
+      "skillPath": "skills/clerk/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-android": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "3821d360b1c6ef6ae40d538c1867cbd61ac76c8ab27c6ffa23eddddb89aa9917",
+      "skillPath": "skills/clerk-android/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-astro-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "c4e21f7139e71afa02de3200e928321c3ac1d62cfe7dda6ac48f1845ef42a14f",
+      "skillPath": "skills/clerk-astro-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-backend-api": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "c75f2815bb1cee223bb52ceab19a693775d0d038c7e53b2ca8a02168bdd8b103",
+      "skillPath": "skills/clerk-backend-api/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-billing": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "c0d175b12dc1757e6e7a41afa1bf5d5194c53cce7030aaedeebbf11f0b45cd83",
+      "skillPath": "skills/clerk-billing/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-chrome-extension-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "73b414b2d765fb2c4734e399d5bed33792b80e001da22e2787a694200f7ee0f9",
+      "skillPath": "skills/clerk-chrome-extension-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-cli": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "9620ae06aaedc98268a2cced91b8f4520c7ac088b3063c3a298bbe9398494f48",
+      "skillPath": "skills/clerk-cli/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-custom-ui": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "03296c405eb47cea2896d34f2160d18e9abd4694090b01c6428e97d9e4dd6165",
+      "skillPath": "skills/clerk-custom-ui/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-expo": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "0156e300a21f2bfff467585209188aea3ec74904350994d1f3ac0b701e806885",
+      "skillPath": "skills/clerk-expo/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-mcp-server": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "12569a3e6d8cbcf7785b69e47c18ae0f0539b4a2051e5049ffaf6ac9734b2312",
+      "skillPath": "skills/clerk-mcp-server/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-migrate": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "8d65664812b853075e3886e8fb78563f676a9ce2327f4b4024f93fa2ae29ac92",
+      "skillPath": "skills/clerk-migrate/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-nextjs-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "838c8b8f8b127bfe967d2429381f7d4bf77f37506e17b9bd2499bce4805a4a63",
+      "skillPath": "skills/clerk-nextjs-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-nuxt-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "663139f5c861a7e2f5924c016c46bcf360140ad4e28d368f938bd416e8d859d8",
+      "skillPath": "skills/clerk-nuxt-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-orgs": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "2c3152a1a2d329042c3afecd99c9e257e957d56407e50f10410fc30216936d7a",
+      "skillPath": "skills/clerk-orgs/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-react-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "773d347defdef5d7a5089b11d1853802db1f8e1f9922cf2c7ee6690eec571319",
+      "skillPath": "skills/clerk-react-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-react-router-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "45a96d2aaff6bb9bd268a9842dafcb1a6ab5e82b14fc2082840d392a51ad620d",
+      "skillPath": "skills/clerk-react-router-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-setup": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "b854646d1ac2038e3fdb842f0d896138edc7f4059787f637ed2e0dafcd074044",
+      "skillPath": "skills/clerk-setup/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-swift": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "72bb893c306c3be6db5b154bbac53978fbc0da66b5a3c5c487675a98108f8523",
+      "skillPath": "skills/clerk-swift/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-tanstack-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "df0b3c20cab497c623feb854abbf3dd3436206b23e997a4428d2c6cfacb7b391",
+      "skillPath": "skills/clerk-tanstack-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-testing": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "f1eb34182c114b18d16f66117f8ad0eba9a1ed3c226b984c6a82ff09c8c02fef",
+      "skillPath": "skills/clerk-testing/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-vue-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "537b7719f81276fbf9ba6aed0aaa262434c94310d90e81a6a6b6d2185cfd680f",
+      "skillPath": "skills/clerk-vue-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "clerk-webhooks": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "aef70038594a6e4be784a00719d54a758bb9b91fbc915143f563216bc362efc9",
+      "skillPath": "skills/clerk-webhooks/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

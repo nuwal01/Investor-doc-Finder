@@ -27,3 +27,8 @@ Thumbs.db
 # Private Linux verification output and exported production image
 /evidence/
 /idf-production.tar
+
+# Clerk CLI state and third-party skills restored via skills-lock.json
+.clerk/
+.vercel/
+/.agents/skills/clerk*/

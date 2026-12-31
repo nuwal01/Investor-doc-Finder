@@ -4,6 +4,7 @@ from typing import Any
 
 import httpx
 
+from src.api.clerk import ClerkVerifier
 from src.memory.catalogue import MemoryCatalogue, PostgresCatalogue, SupabaseREST
 from src.memory.personal import PersonalStore
 
@@ -20,6 +21,7 @@ class Services:
     resources: list[Any] = field(default_factory=list)
     feedback: Any = None
     revalidation: Any = None
+    clerk: ClerkVerifier | None = None
 
     async def close(self):
         for resource in self.resources:
@@ -39,6 +41,8 @@ def build_services(settings) -> Services:
     services = Services(settings, catalogue, PersonalStore(personal_rest), agent, agent.verifier.fetcher, auth_client,
                     "configured" if configured else "unconfigured",
                     [catalogue, personal_rest, auth_client, agent.verifier, agent.search, agent.groq])
+    if getattr(settings, 'clerk_issuer', ''):
+        services.clerk = ClerkVerifier(settings, auth_client)
     if configured:
         from src.memory.feedback import FeedbackStore
         from src.api.revalidation import RevalidationWorker

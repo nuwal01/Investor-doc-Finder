@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ArrowRight, ArrowUpRight, Bookmark, CheckCheck, ChevronRight, CircleHelp, Clock3, FileSearch, FileText, FolderOpen, Globe2, History, LoaderCircle, LockKeyhole, LogOut, Search, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
-import { api, ApiError, authCallbackError, authConfigured, bindWorkspace, lockWorkspace, sessionRejected, supabase, unlockWorkspace, workspaceLocked } from './api';
+import { UserButton } from '@clerk/react';
+import { clerkKey, api, ApiError, authCallbackError, authConfigured, bindWorkspace, lockWorkspace, sessionRejected, supabase, unlockWorkspace, workspaceLocked } from './api';
 import { AuthDialog } from './AuthDialog';
 import type { AuthMode } from './AuthDialog';
 import { ReportCard } from './ReportCard';
@@ -89,8 +90,8 @@ export default function App() {
   </>;
 }
 
-function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
-  session: Session | null; authLoading: boolean; authError: string; onAuth: (mode: AuthMode) => void; onSignOut: () => void;
+export function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
+  session: { user: { email?: string } } | null; authLoading: boolean; authError: string; onAuth: (mode: AuthMode) => void; onSignOut: () => void;
 }) {
   const [view, setView] = useState<View>('search');
   const [query, setQuery] = useState('');
@@ -101,6 +102,7 @@ function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
   const [submitting, setSubmitting] = useState(false);
   const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState(false);
+  const [probe, setProbe] = useState(0);
   const [error, setError] = useState('');
   const [pollUnavailable, setPollUnavailable] = useState(false);
   const [pollRetry, setPollRetry] = useState(0);
@@ -119,11 +121,26 @@ function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
 
   useEffect(() => {
     const controller = new AbortController();
-    void api<Health>('/health', { signal: controller.signal }, false).then(setHealth).catch(cause => {
-      if (cause.name !== 'AbortError') setHealthError(true);
-    });
-    return () => { controller.abort(); searchController.current?.abort(); };
-  }, []);
+    let retry: ReturnType<typeof setTimeout>;
+    setHealthError(false);
+    setHealth(null);
+    async function check(attempt: number) {
+      try {
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]);
+        const info = await api<Health>('/health', { signal }, false);
+        if (info.status !== 'ok' || typeof info.configured?.exa !== 'boolean') throw new Error();
+        if (clerkKey && (await api<{status: string}>('/ready', { signal }, false)).status !== 'ready') throw new Error();
+        if (!controller.signal.aborted) setHealth(info);
+      } catch {
+        if (controller.signal.aborted) return;
+        if (attempt < 2) retry = setTimeout(() => void check(attempt + 1), 2500 * (attempt + 1));
+        else setHealthError(true);
+      }
+    }
+    void check(0);
+    return () => { controller.abort(); clearTimeout(retry); };
+  }, [probe]);
+  useEffect(() => () => searchController.current?.abort(), []);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -229,19 +246,19 @@ function Workspace({ session, authLoading, authError, onAuth, onSignOut }: {
         <button className={view === 'history' ? 'active' : ''} onClick={() => setView('history')} aria-current={view === 'history' ? 'page' : undefined}><History size={18} />Search history</button>
       </nav>
       <div className="sidebar-note"><div className="sidebar-note-icon"><ShieldCheck size={20} /></div><strong>Good research starts<br />at the source.</strong><p>Official reports. Checked for the details that matter.</p><span>BUILT FOR YOUR DUE DILIGENCE</span></div>
-      <div className="sidebar-bottom"><div className="sidebar-status"><span className={searchReady ? 'status-dot ready' : 'status-dot'} />{searchReady ? 'Search service connected' : 'Local workspace'}</div>
+      <div className="sidebar-bottom"><div className="sidebar-status"><span className={searchReady ? 'status-dot ready' : 'status-dot'} />{searchReady ? 'Search service connected' : healthError ? 'Connection unavailable' : health ? 'Setup incomplete' : 'Connecting to search…'}</div>
         {session ? <div className="account"><span className="avatar">{displayEmail.slice(0, 1).toUpperCase()}</span><span className="account-email">{displayEmail}<small>Personal workspace</small></span><button className="icon-button" aria-label="Sign out" onClick={onSignOut}><LogOut size={17} /></button></div> : <button className="sidebar-signin" onClick={() => onAuth('login')} disabled={authLoading}><LockKeyhole size={16} />{authLoading ? 'Loading account…' : 'Sign in to your workspace'}<ArrowUpRight size={15} /></button>}
       </div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={13} /><strong>{view === 'search' ? 'Find a report' : view === 'saved' ? 'Saved reports' : 'Search history'}</strong></div><span className="topbar-tag"><span />Annual reports, simplified</span>{session ? <button className="top-signout icon-button" aria-label="Sign out" onClick={onSignOut}><LogOut size={17} /></button> : <button disabled={authLoading} className="top-signin text-button" onClick={() => onAuth('login')}>Sign in<ArrowUpRight size={14} /></button>}</header>
+      <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={13} /><strong>{view === 'search' ? 'Find a report' : view === 'saved' ? 'Saved reports' : 'Search history'}</strong></div>{session && clerkKey && <UserButton />}<span className="topbar-tag"><span />Annual reports, simplified</span>{session ? <button className="top-signout icon-button" aria-label="Sign out" onClick={onSignOut}><LogOut size={17} /></button> : <button disabled={authLoading} className="top-signin text-button" onClick={() => onAuth('login')}>Sign in<ArrowUpRight size={14} /></button>}{!session && clerkKey && <button className="text-button" onClick={() => onAuth('signup')}>Sign up</button>}</header>
       <main id="main" className="main-content">
         {authError && <p className="notice error" role="alert">{authError}</p>}
         {view === 'search' ? <>
           <section className="welcome"><p className="eyebrow"><span className="tiny-line" />LESS SEARCHING. MORE UNDERSTANDING.</p><h1>Your next report,<br /><em>right at your fingertips.</em></h1><p>Tell us what you’re looking for. We’ll find the official annual report<br className="desktop-break" /> and check the details, so you can get straight to the research.</p></section>
           <section className="search-section" aria-label="Find an annual report"><form className="search-box" onSubmit={submit}><label className="sr-only" htmlFor="report-query">What annual report are you looking for?</label><div className="search-input-row"><Search size={23} strokeWidth={1.6} /><textarea ref={searchInput} id="report-query" placeholder="e.g. RR Kabel 2022 annual report" value={query} maxLength={1000} rows={2} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void search(query); } }} disabled={busy} /></div><div className="search-box-footer"><span><Sparkles size={14} />Ask in your own words</span><button className="button primary" disabled={!query.trim() || busy || authLoading}>{busy ? <LoaderCircle className="spin" size={16} /> : <ArrowRight size={17} />}{busy ? 'Finding your report' : 'Find report'}</button></div></form><div className="examples"><span>Try a search</span>{examples.map(example => <button key={example} onClick={() => { setQuery(example); searchInput.current?.focus(); }} disabled={busy}>{example}<ArrowUpRight size={12} /></button>)}</div></section>
           <SearchFilters fields={filters} onChange={setFilters} disabled={busy} />
-          {(healthError || (health && !searchReady)) && <div className="setup-note"><CircleHelp size={17} /><div><strong>{healthError ? 'The search service is offline' : 'Your workspace is ready to connect'}</strong><p>{healthError ? 'Start the local API to enable report searches. You can still explore the workspace.' : 'Search and accounts need configured services. No live report search has run in this workspace.'}</p><details><summary>Connection details</summary><ul><li>Browser accounts: {authConfigured ? 'configured' : 'needs VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY'}</li>{health && Object.entries(health.configured).map(([name, configured]) => <li key={name}>{name}: {configured ? 'configured' : 'not configured'}</li>)}</ul></details></div></div>}
+          {(healthError || (health && !searchReady)) && <div className="setup-note"><CircleHelp size={17} /><div><strong>{healthError ? 'Could not confirm search availability' : 'Your workspace is ready to connect'}</strong><p>{healthError ? 'The API may be starting. Check your connection, the API origin and allowed preview origins.' : 'Search and accounts need configured services. No live report search has run in this workspace.'}</p><button className="text-button" onClick={() => setProbe(value => value + 1)}>Retry connection</button><details><summary>Connection details</summary><ul><li>Browser accounts: {authConfigured ? 'configured' : 'needs VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY'}</li>{health && Object.entries(health.configured).map(([name, configured]) => <li key={name}>{name}: {configured ? 'configured' : 'not configured'}</li>)}</ul></details></div></div>}
           <label className="small muted"><input type="checkbox" checked={liveSearch} disabled={busy} onChange={event => setLiveSearch(event.target.checked)} /> Search live sources again</label>
           {error && <p className="notice error" role="alert">{error}</p>}
           {submitting && <div className="progress-panel" role="status"><LoaderCircle className="spin" size={19} />Starting your research…</div>}

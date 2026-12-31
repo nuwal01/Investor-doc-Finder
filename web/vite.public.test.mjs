@@ -7,6 +7,7 @@ import { build } from 'vite';
 import { renderDefinitions, validateBrowserSettings } from './vite.public.ts';
 
 const settings = {
+  VITE_CLERK_PUBLISHABLE_KEY: 'pk_test_browser_fixture',
   VITE_API_URL: 'https://api.example.com',
   VITE_SUPABASE_URL: 'https://auth.example.com',
   VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_browser_fixture',
@@ -19,7 +20,7 @@ test('normal and fixture settings allow missing configuration and both public ke
   for (const key of [settings.VITE_SUPABASE_PUBLISHABLE_KEY, legacy('anon')]) {
     const env = { ...settings, VITE_SUPABASE_PUBLISHABLE_KEY: key };
     validateBrowserSettings(env);
-    assert.equal(Object.keys(renderDefinitions(env)).length, 3);
+    assert.equal(Object.keys(renderDefinitions(env)).length, 4);
   }
 });
 
@@ -30,6 +31,7 @@ test('private, malformed and unexpected credentials are rejected without reprodu
       assert.throws(() => check(env), error => !error.message.includes(key));
     }
   }
+  assert.throws(() => renderDefinitions({ ...settings, VITE_CLERK_PUBLISHABLE_KEY: 'sk_test_canary' }), /Unsafe browser/);
   assert.throws(() => validateBrowserSettings({ VITE_GROQ_API_KEY: 'private-canary' }), /Unsafe browser/);
 });
 
@@ -49,7 +51,7 @@ test('the actual Vite build rejects an unsafe local key and isolates Render from
   t.after(() => rm(root, { recursive: true, force: true }));
   await writeFile(join(root, '.env'), 'VITE_SUPABASE_PUBLISHABLE_KEY=sb_secret_file_canary\nVITE_FILE_CANARY=unexpected_file_value\n');
   await writeFile(join(root, 'index.html'), '<script type="module" src="/entry.js"></script>');
-  await writeFile(join(root, 'entry.js'), 'console.log(import.meta.env, import.meta.env.VITE_API_URL, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)');
+  await writeFile(join(root, 'entry.js'), 'console.log(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY, import.meta.env, import.meta.env.VITE_API_URL, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)');
   const env = { ...settings, VITE_EXTRA_CANARY: 'unexpected_process_value' };
   const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
   t.after(() => {

@@ -1,4 +1,4 @@
-"""Validate every protected request with Supabase Auth; never trust decoded JWT claims."""
+"""Validate every protected request with the selected provider; never trust decoded JWT claims."""
 import logging
 from dataclasses import dataclass, field
 from uuid import UUID
@@ -6,7 +6,7 @@ from uuid import UUID
 import httpx
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from src.memory.catalogue import valid_bearer_token
+from src.memory.catalogue import CatalogueError, valid_bearer_token
 from src.tools.diagnostics import http_request
 
 bearer = HTTPBearer(auto_error=False)
@@ -27,6 +27,17 @@ async def current_user(request: Request, credentials: HTTPAuthorizationCredentia
     settings = services.settings
     if not settings.supabase_url or not settings.supabase_publishable_key:
         raise HTTPException(503, "Supabase authentication is not configured.")
+    if getattr(settings, "clerk_issuer", ""):
+        if not getattr(services, "clerk", None):
+            raise HTTPException(503, "Clerk verification is unavailable.")
+        token = credentials.credentials
+        await services.clerk.verify(token)
+        # The RPC derives ownership independently from this same signed JWT.
+        try:
+            owner = await services.personal.rest.request("POST", "rpc/idf_current_owner", token=token, data={})
+            return AuthUser(str(UUID(str(owner))), token)
+        except (CatalogueError, ValueError):
+            raise HTTPException(503, "Unable to verify database access.") from None
     try:
         response = await http_request(services.auth_client.get,
             f"{settings.supabase_url.rstrip('/')}/auth/v1/user",

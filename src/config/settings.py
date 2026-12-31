@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     mode: Literal["configured", "fixture"] = "configured"
     groq_api_key: str = Field(default="", repr=False)
     exa_api_key: str = Field(default="", repr=False)
+    clerk_issuer: str = ''
+    clerk_audience: str = ''
     supabase_url: str = ""
     supabase_publishable_key: str = Field(default="", repr=False)
     supabase_secret_key: str = Field(default="", repr=False)

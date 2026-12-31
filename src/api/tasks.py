@@ -17,6 +17,7 @@ class TaskEntry:
     task: Task
     touched: float
     runner: asyncio.Task | None = None
+    latest_user: object | None = None
 
 
 class TaskManager:
@@ -112,15 +113,24 @@ class TaskManager:
             try:
                 started = time.perf_counter()
                 async with asyncio.timeout(getattr(self.services.settings, 'history_timeout_seconds', 5)):
-                    await self.services.personal.finish(user, entry.task)
+                    await self.services.personal.finish(entry.latest_user or user, entry.task)
             except (CatalogueError, TimeoutError):
                 entry.task.note("Search history could not be updated. Your result is still available here.")
             finally:
+                entry.latest_user = None
                 diagnostics.record('history_finish', started)
                 diagnostics.record('execution_total', entry.task._started)
                 entry.task.stage_summary = diagnostics.summary(entry.task.diagnostics)
                 entry.task.diagnostics_complete = True
                 diagnostics.reset(trace_token)
+
+    def poll(self, user, task_id: str) -> Task:
+        task = self.get(user.id, task_id)
+        # A search may outlive a Clerk JWT. Only the verified owner may refresh it.
+        entry = self.entries[task_id]
+        if entry.runner and not entry.runner.done():
+            entry.latest_user = user
+        return task
 
     def get(self, owner: str, task_id: str) -> Task:
         self.prune()

@@ -227,3 +227,54 @@ test('semantic company suggestions use shared metadata and preserve requested ye
   assert.equal((await asUser(B, tx => tx.query(query, [embedding, 2023, 'en']))).rows.length, 0);
   assert.equal((await asUser(B, tx => tx.query(query, [embedding, 2022, 'fr']))).rows.length, 0);
 });
+
+test('Clerk owner migration rolls back cleanly before enrollment and preserves legacy rows', async () => {
+  const prior = (await db.query('select id,user_id from idf_report_issues order by id')).rows;
+  assert.ok(prior.length);
+  for (const folder of ['rollback', 'migrations']) {
+    await db.exec(await readFile(new URL('../../supabase/' + folder + '/20261231000100_clerk_owners.sql', import.meta.url), 'utf8'));
+    assert.deepEqual((await db.query('select id,user_id from idf_report_issues order by id')).rows, prior);
+  }
+});
+
+test('native claims isolate Clerk users, legacy users and anonymous callers', async () => {
+  const iss = 'https://accounts.example.org', azp = 'https://preview.example.org';
+  await db.query('insert into idf_private.clerk_config(issuer,supabase_issuer,origins) values ($1,$2,$3)',
+    [iss, 'https://db.example.org/auth/v1', [azp]]);
+  const run = (sub, operation, overrides = {}) => db.transaction(async tx => {
+    await tx.exec('set local role authenticated');
+    const claims = { iss, azp, sub, sid: 'sess_one', role: 'authenticated', ...overrides };
+    await tx.query("select set_config('request.jwt.claims',$1,true),set_config('request.jwt.claim.sub',$2,true)", [JSON.stringify(claims),sub]);
+    const owner = (await tx.query('select idf_current_owner() as id')).rows[0].id;
+    return operation(tx, owner);
+  });
+  const identify = (_, id) => id;
+  const a = await run('user_A', identify);
+  assert.ok(a);
+  assert.equal(await run('user_A', identify), a);
+  assert.notEqual(await run('user_B', identify), a);
+  assert.equal(await run(A, identify, {iss:'https://db.example.org/auth/v1'}), A);
+  assert.equal(await run(A, identify), null);
+  for (const mismatch of [{iss:'https://elsewhere.example.org'}, {azp:'https://other.example.org'}, {sts:'pending'}, {role:'anon'}]) {
+    assert.equal(await run('user_A', identify, mismatch), null);
+  }
+  await run('user_A', async tx => {
+    await tx.query('insert into idf_saved(user_id,report_id) values ($1,$2)', [a,R]);
+    await tx.query("insert into idf_history(id,user_id,query,status) values (gen_random_uuid(),$1,'private','completed')", [a]);
+    await tx.query("select idf_submit_report_issue($1,'wrong_period','')", [R]);
+    for (const name of ['idf_history','idf_saved','idf_report_issues']) {
+      assert.deepEqual((await tx.query('select user_id from '+name)).rows, [{user_id:a}]);
+    }
+  });
+  await run('user_B', async tx => {
+    for (const name of ['idf_history','idf_saved','idf_report_issues']) {
+      assert.equal((await tx.query('select * from '+name)).rows.length,0);
+    }
+    assert.equal((await tx.query('delete from idf_saved where user_id=$1 returning id',[a])).rows.length,0);
+  });
+  await assert.rejects(run('user_B', tx => tx.query('insert into idf_saved(user_id,report_id) values ($1,$2)',[a,R])), /row-level security/);
+  await assert.rejects(run('user_A', tx => tx.query('select * from idf_private.owners')), /permission denied/);
+  await assert.rejects(db.transaction(tx => tx.exec('set local role anon; select idf_current_owner()')), /permission denied/);
+  await assert.rejects(db.exec(await readFile(new URL('../../supabase/rollback/20261231000100_clerk_owners.sql', import.meta.url), 'utf8')), /Clerk owners exist/);
+  await db.exec('rollback');
+});

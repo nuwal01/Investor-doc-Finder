@@ -157,7 +157,7 @@ def create_app(settings=None, services: Services | None = None) -> FastAPI:
 
     @app.get("/api/tasks/{task_id}")
     async def task(task_id: UUID, request: Request, user: AuthUser = Depends(current_user)):
-        return request.app.state.tasks.get(user.id, str(task_id))
+        return request.app.state.tasks.poll(user, str(task_id))
 
     @app.post("/api/tasks/{task_id}/clarify", status_code=202)
     async def clarify(task_id: UUID, body: ClarificationInput, request: Request, user: AuthUser = Depends(current_user)):
