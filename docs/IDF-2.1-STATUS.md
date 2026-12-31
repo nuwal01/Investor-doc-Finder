@@ -2,7 +2,9 @@
 
 **31 December 2026 · Staging blocked · Production acceptance open**
 
-The [31 December consolidated deployment handoff](evaluations/final-staging-handoff-2026-12-29.md) is the current source for the release candidate, Vercel/Render settings, Linux qualification workflow, free-email options and approval actions.
+[Clerk preview acceptance](evaluations/IDF-2.1-PREVIEW-ACCEPTANCE.md) supersedes earlier preview Auth and origin instructions. The supplied frontend returned 200. Render CORS blocked both health and search. Clerk trust, hosted ownership checks and a new preview deployment remain pending.
+
+The [31 December consolidated deployment handoff](evaluations/final-staging-handoff-2026-12-29.md) is the historical source for the release candidate, Vercel/Render settings, Linux qualification workflow, free-email options and approval actions.
 
 This is the current release record. Dated evaluations describe what their authors observed at the time. IDF 2.1 has no verified staging deployment, deployment ID or application image digest. There is no production approval.
 

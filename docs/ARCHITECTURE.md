@@ -1,5 +1,7 @@
 # Architecture
 
+> **2.1 preview update.** [Clerk session and database flow](architecture/IDF-2.1-AUTH-ARCHITECTURE.md) and [rollout instructions](implementation/IDF-2.1-CLERK-MIGRATION-PLAN.md) supersede legacy Supabase login and deployment examples below. Leave the production domain unchanged.
+
 As of 31 December, Linux Arabic OCR runs native Tesseract with pinned Arabic data inside the parser budget. Windows uses Tesseract.js. The Vercel frontend calls a separate Render staging API over HTTPS and uses the existing Supabase project for Auth. Hosted qualification remains open. See the [release status](IDF-2.1-STATUS.md).
 
 

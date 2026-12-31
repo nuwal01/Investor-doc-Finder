@@ -1,5 +1,7 @@
 # Local setup and verification
 
+> **2.1 preview update.** [Clerk session and database flow](architecture/IDF-2.1-AUTH-ARCHITECTURE.md) and [rollout instructions](implementation/IDF-2.1-CLERK-MIGRATION-PLAN.md) supersede legacy Supabase login and deployment examples below. Leave the production domain unchanged.
+
 ## Signing in locally
 
 Use `http://127.0.0.1:5173` consistently. Switching to localhost, another port or another browser changes browser storage. Match `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the API's `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Restart Vite after edits. Leave `VITE_API_URL` empty for the local proxy. Never copy a server secret into Vite.

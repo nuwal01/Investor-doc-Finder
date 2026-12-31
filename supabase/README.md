@@ -1,5 +1,7 @@
 # IDF 2.1 database and Auth
 
+> **2.1 preview update.** [Clerk session and database flow](../docs/architecture/IDF-2.1-AUTH-ARCHITECTURE.md) and [rollout instructions](../docs/implementation/IDF-2.1-CLERK-MIGRATION-PLAN.md) supersede legacy Supabase login and deployment examples below. Leave the production domain unchanged.
+
 The intended staging integration uses the existing shared project. Twenty isolated SQL/RLS checks passed locally. Hosted schema parity, effective permissions, isolation, worker authorization, controlled inbox recovery and production restore remain open. Migration 20261212094036 is prepared locally and requires hosted index preflight before owner approval.
 
 

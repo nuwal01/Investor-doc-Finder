@@ -1,5 +1,7 @@
 # IDF 2.1 HTTP API
 
+> **2.1 preview update.** [Clerk session and database flow](architecture/IDF-2.1-AUTH-ARCHITECTURE.md) and [rollout instructions](implementation/IDF-2.1-CLERK-MIGRATION-PLAN.md) supersede legacy Supabase login and deployment examples below. Leave the production domain unchanged.
+
 The FastAPI app exports `src.api.app:app`. Local interactive documentation is at `http://127.0.0.1:8000/docs`. The browser adds `/api` to the configured origin. The three diagnostics below are public. Other routes require an active registered user's Supabase bearer token. The server validates the token through Auth on each protected request. [Routes](../src/api/main.py) · [Authentication](../src/api/auth.py)
 
 ## Health and lifecycle

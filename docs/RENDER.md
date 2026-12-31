@@ -1,5 +1,7 @@
 # IDF 2.1 staging deployment
 
+> **2.1 preview update.** [Clerk session and database flow](architecture/IDF-2.1-AUTH-ARCHITECTURE.md) and [rollout instructions](implementation/IDF-2.1-CLERK-MIGRATION-PLAN.md) supersede legacy Supabase login and deployment examples below. Leave the production domain unchanged.
+
 Use the [current consolidated handoff](evaluations/final-staging-handoff-2026-12-29.md) for the current candidate checksum, final test evidence and approval sequence. Earlier dated candidate references below are historical.
 
 Use Vercel with project root `web`, Node 24.x and the checked-in `vercel.json`. The guarded Vite build publishes `dist`. The verified frontend domain is `https://idf.pntr.dev`. Render is planned for a separate staging API. The API hostname is pending. Use the existing Supabase project `mvgadwejgnqxzalsnefm`. Obtain owner approval for its schema and background worker before starting the configured service.

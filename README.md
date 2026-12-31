@@ -2,7 +2,7 @@
 
 IDF finds official annual financial reports for a company and reporting period. A request such as `RR Kabel 2022 annual report` starts a bounded search. The application checks issuer, reporting period, language, statement scope, financial tables, notes, audit and provenance before offering Preview, Open and Download.
 
-**Staging is blocked.** The latest Windows backend suite passed 475 tests with 30 skips. Linux production images build, but Docker denies Chromium the user namespace required by its sandbox. Hosted acceptance remains open. [Release status and next action](docs/IDF-2.1-STATUS.md)
+**Preview acceptance is blocked.** The supplied preview loads but Render rejects its browser origin. Clerk support and a reversible ownership migration are prepared on the qualification branch. [Tests and remaining actions](docs/evaluations/IDF-2.1-PREVIEW-ACCEPTANCE.md) · [Release status](docs/IDF-2.1-STATUS.md)
 
 ## Start here
 

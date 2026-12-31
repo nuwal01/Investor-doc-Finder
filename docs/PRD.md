@@ -1,5 +1,7 @@
 # Product requirements
 
+> **2.1 preview update.** [Clerk session and database flow](architecture/IDF-2.1-AUTH-ARCHITECTURE.md) and [rollout instructions](implementation/IDF-2.1-CLERK-MIGRATION-PLAN.md) supersede legacy Supabase login and deployment examples below. Leave the production domain unchanged.
+
 IDF 2.1 supports one issuer and reporting period per request. The requirements below define acceptance criteria. See [release status](IDF-2.1-STATUS.md) for the environments in which they have been exercised and [API behavior](API.md) for request and error handling.
 
 ## International discovery diagnostics — 25 October 2026
