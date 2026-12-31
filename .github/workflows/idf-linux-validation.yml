@@ -2,6 +2,10 @@ name: IDF manual Linux validation
 on:
   workflow_dispatch:
     inputs:
+      compatibility_only:
+        description: Bounded public runner probes only
+        type: boolean
+        default: false
       candidate_sha256:
         description: Reviewed candidate ZIP SHA-256
         required: true
@@ -13,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
+    if: ${{ !inputs.compatibility_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
@@ -71,3 +76,52 @@ jobs:
           path: evidence/
           retention-days: 7
           if-no-files-found: error
+
+  compatibility:
+    if: inputs.compatibility_only && github.event.repository.private == false && github.ref == 'refs/heads/idf/2.1-staging-qualification'
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-26.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify source and record environment
+        env:
+          EXPECTED: ${{ inputs.candidate_sha256 }}
+        run: |
+          python3 scripts/package_candidate.py | python3 -c 'import json,os,sys; assert json.load(sys.stdin)["sha256"] == os.environ["EXPECTED"]'
+          uname -smr
+          docker info --format '{{.ServerVersion}} {{.Architecture}} {{.CgroupVersion}} {{json .SecurityOptions}}'
+          mkdir evidence
+          chmod 0777 evidence
+      - name: Build unmodified native production target
+        id: build
+        run: docker build --target production -t idf:production .
+      - name: Probe Chromium and verify cleanup
+        run: |
+          rc=0
+          bash scripts/run_linux_validation.sh production sandbox || rc=$?
+          cat evidence/sandbox-container.txt
+          python3 - <<'PY'
+          import json
+          m=json.load(open('evidence/sandbox-metrics.json'))
+          print(m['uid'],m['architecture'],m['network_interfaces'],{k:m['before'][k] for k in ['memory.max','memory.swap.max','cpu.max','pids.max']})
+          for line in open('evidence/sandbox.log'):
+              if line.startswith('{'):
+                  print(json.loads(line))
+          PY
+          test -z "$(docker ps -aq --filter name=^/idf-validation-sandbox$)"
+          exit "$rc"
+      - name: Independent native ARM dependency checks
+        if: "!cancelled() && steps.build.outcome == 'success' && matrix.runner == 'ubuntu-24.04-arm'"
+        run: |
+          timeout -k 15s 4m docker run --rm --network none --memory 4g --memory-swap 4g --cpus 2 --pids-limit 128 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m,mode=1777 -e PYTHONPATH=/app \
+            -v "$PWD/scripts/check_linux_runtime.py:/validation/check_linux_runtime.py:ro" \
+            -v "$PWD/.github/probe_arm.py:/validation/probe_arm.py:ro" \
+            idf:production /app/.venv/bin/python /validation/probe_arm.py
