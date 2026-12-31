@@ -135,7 +135,6 @@ jobs:
           timeout -k 15s 4m docker run --rm --network none --memory 4g --memory-swap 4g --cpus 2 --pids-limit 128 \
             --tmpfs /tmp:rw,nosuid,nodev,size=512m,mode=1777 -e PYTHONPATH=/app \
             -v "$PWD/scripts/check_linux_runtime.py:/validation/check_linux_runtime.py:ro" \
-            -v "$PWD/.github/ocr_stage.cjs:/validation/ocr_stage.cjs:ro" \
             -v "$PWD/.github/probe_arm.py:/validation/probe_arm.py:ro" \
             idf:production /app/.venv/bin/python /validation/probe_arm.py
       - name: Trace only namespace syscalls in disposable diagnostic image

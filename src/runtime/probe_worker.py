@@ -1,7 +1,6 @@
 """Run actual local OCR engines on a synthetic image under worker limits."""
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -18,6 +17,7 @@ def main():
         resource.setrlimit(resource.RLIMIT_CPU, (limits['cpu_seconds'], limits['cpu_seconds']))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     import pymupdf
+    from src.tools.arabic_runtime import recognize
     from src.tools.ocr import recover_pdf_text
 
     root = Path(__file__).resolve().parents[2]
@@ -34,12 +34,11 @@ def main():
             return 1
     image_path = folder / 'sample.png'
     image_path.write_bytes(image)
-    entries, output = folder / 'ocr-input.json', folder / 'ocr-output.json'
-    entries.write_text(json.dumps([{'page': 0, 'half': 0, 'kind': 'cover', 'path': str(image_path)}]), encoding='utf-8')
-    result = subprocess.run(['node', str(root / 'scripts/ocr_native.mjs'), str(entries), str(output),
-                             str(root / '.local/ocr-data')], timeout=60,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if result.returncode or not output.is_file() or len(json.loads(output.read_text(encoding='utf-8'))) != 1:
+    entries = [{'page': 0, 'half': 0, 'kind': 'cover', 'path': str(image_path)}]
+    output = folder / 'ocr-output.json'
+    (folder / 'input.json').write_text(json.dumps(entries), encoding='utf-8')
+    recognize(entries, output, root, 60)
+    if not output.is_file() or len(json.loads(output.read_text(encoding='utf-8'))) != 1:
         return 1
     return 0
 

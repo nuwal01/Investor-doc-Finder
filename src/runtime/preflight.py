@@ -11,12 +11,10 @@ from src.agent.state import Company, ReportRequest
 from src.runtime.limits import resources
 from src.runtime.parser import verify_content
 from src.runtime.processes import OwnedProcess, finish_cleanup, owned_directory
+from src.tools.arabic_runtime import ARABIC_SHA256
 from src.tools.errors import VerificationError
 from src.tools.fetcher import FetchedDocument, SafeFetcher, validate_url
 from src.tools.renderer import render_page
-
-
-ARABIC_SHA256 = 'f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639'
 
 
 def sample_pdf():

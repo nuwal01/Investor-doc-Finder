@@ -14,42 +14,30 @@ from src.runtime.processes import OwnedProcess, finish_cleanup, owned_directory
 from src.tools.fetcher import SafeFetcher
 
 
-# Keep the real worker limits and inputs. Only emit fixed categories and exit
-# codes for synthetic child processes, never their command lines or raw stderr.
-DIAGNOSE = """
-import os, subprocess, sys, resource
-from src.runtime import probe_worker
-run = subprocess.run
-def observe(args, **kwargs):
-    node = args[0] == 'node'
-    label = 'Arabic Node' if node else 'native child'
-    print(label, 'started', flush=True)
-    if node:
-        print('AS cap', resource.getrlimit(resource.RLIMIT_AS), flush=True)
-        kwargs['stderr'] = subprocess.PIPE
-        variant = sys.argv.pop()
-        os.environ['IDF_CAP_CODE'] = '1' if variant != 'baseline' else '0'
-        args = [args[0], '--require=/validation/ocr_stage.cjs', *args[1:]]
-        if variant in ('bounded', 'cap_wasm', 'arena_wasm'):
-            args = [args[0], '--disable-wasm-trap-handler', *args[1:]]
-        if variant in ('bounded', 'arena_wasm'):
-            os.environ['MALLOC_ARENA_MAX'] = '2'
-        if variant == 'bounded':
-            args = [args[0], '--max-old-space-size=96', '--max-semi-space-size=4', '--v8-pool-size=1', *args[1:]]
-    result = run(args, **kwargs)
-    print(label, 'exit', result.returncode, flush=True)
-    if node:
-        for marker in (b'main_ready', b'worker_requested', b'worker_ready', b'worker_online', b'RangeError', b'Cannot allocate memory', b'out of memory', b'WebAssembly',
-                       b'failed to map', b'virtual memory', b'Fatal process', b'CodeRange', b'wasm memory', b'ReserveVirtualMemory', b'heap limit', b'WasmCodeManager'):
-            if marker.lower() in result.stderr.lower():
-                print('diagnostic', marker.decode(), flush=True)
-    return result
-subprocess.run = observe
-try:
-    sys.exit(probe_worker.main())
-except Exception as exc:
-    print('worker exception', type(exc).__name__, flush=True)
-    raise
+ARABIC = """
+import json, resource, sys
+from pathlib import Path
+folder = Path(sys.argv[1])
+limits = json.loads((folder / 'request.json').read_text())
+for key, value in ((resource.RLIMIT_AS, limits['memory_mb']*1024**2),
+                   (resource.RLIMIT_CPU, limits['cpu_seconds']), (resource.RLIMIT_CORE, 0)):
+    resource.setrlimit(key, (value, value))
+assert sys.stdin.buffer.read(1) == b'1'
+import pymupdf
+from src.tools.arabic_runtime import recognize
+image = folder / 'arabic.png'
+with pymupdf.open() as doc:
+    page = doc.new_page(width=600, height=200)
+    page.insert_htmlbox(page.rect, '<div dir="rtl" style="font-size:36px">التقرير السنوي للشركة<br>القوائم المالية للشركة</div>')
+    page.get_pixmap(matrix=pymupdf.Matrix(2, 2)).save(image)
+entries = [dict(page=i, half=0, kind=kind, path=str(image)) for i, kind in enumerate(('cover','balance'))]
+output = folder / 'result.json'
+recognize(entries, output, Path('/app'), 60)
+rows = json.loads(output.read_text())
+assert len(rows) == 2
+for row in rows:
+    print('Arabic synthetic region', row['kind'], row['confidence'], flush=True)
+    assert 'السنوي' in row['text'] and 'المالية' in row['text'] and row['confidence'] >= 65
 """
 
 
@@ -63,7 +51,7 @@ async def main():
         await EmbeddingClient(settings).embed('Acme annual report 2022 English')
         print('Offline embedding passed', flush=True)
         failures = []
-        for variant in ('baseline', 'cap', 'cap_wasm', 'arena_wasm', 'bounded'):
+        for variant in ('runtime', 'arabic'):
             print('variant', variant, flush=True)
             if not await run_worker(settings, root, fetcher, variant):
                 failures.append(variant)
@@ -82,7 +70,8 @@ async def run_worker(settings, root, fetcher, variant):
         child = None
         try:
             async with asyncio.timeout(settings.parser_timeout_seconds):
-                child = await OwnedProcess.start(sys.executable, '-c', DIAGNOSE, directory, variant,
+                args = ('-m', 'src.runtime.probe_worker') if variant == 'runtime' else ('-c', ARABIC)
+                child = await OwnedProcess.start(sys.executable, *args, directory,
                     capacity=gate, directory=directory, memory_mb=settings.parser_memory_mb,
                     cpu_seconds=settings.parser_cpu_seconds, stdout=None, cwd=root)
                 child.process.stdin.write(b'1')

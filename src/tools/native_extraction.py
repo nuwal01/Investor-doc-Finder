@@ -3,11 +3,13 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import pymupdf
 
+from src.tools.arabic_runtime import recognize
 from src.tools.financial_content import AUDIT, AUDIT_ACTION, TITLES, normalized
 
 
@@ -55,8 +57,11 @@ def recover_arabic_regions(pdf, timeout_seconds=60):
     candidates = select_regions(pdf)
     evidence = {'method': 'Tesseract.js local Arabic', 'attempted_regions': candidates, 'max_regions': 10,
                 'timeout_seconds': timeout_seconds, 'pages': []}
-    node = shutil.which('node')
-    if not node or not (data / 'ara.traineddata.gz').is_file():
+    linux = sys.platform.startswith('linux')
+    if linux:
+        evidence['method'] = 'Tesseract native local Arabic'
+    executable = shutil.which('tesseract' if linux else 'node')
+    if not executable or not (data / 'ara.traineddata.gz').is_file():
         return {}, {**evidence, 'reason': 'Local Arabic OCR runtime/language data unavailable.'}
     with tempfile.TemporaryDirectory(prefix='idf-native-ocr-') as directory:
         entries = []
@@ -69,10 +74,8 @@ def recover_arabic_regions(pdf, timeout_seconds=60):
         input_file, output = Path(directory) / 'input.json', Path(directory) / 'output.json'
         input_file.write_text(json.dumps(entries), encoding='utf-8')
         try:
-            subprocess.run([node, str(root / 'scripts/ocr_native.mjs'), str(input_file), str(output), str(data)],
-                timeout=timeout_seconds, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-        except (OSError, subprocess.SubprocessError):
+            recognize(entries, output, root, timeout_seconds)
+        except (OSError, ValueError, subprocess.SubprocessError):
             evidence['reason'] = 'Arabic OCR stopped at its bounded runtime or failed; completed regions only.'
         try:
             rows = json.loads(output.read_text(encoding='utf-8')) if output.exists() else []
