@@ -1,5 +1,7 @@
 # Hosted Phase 2 acceptance procedure — proposed, not executed
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 20 November access proposal: **PREPARED — OWNER REVIEW REQUIRED — NO HOSTED ACCESS AUTHORIZED**. See the [minimum-privilege profile](supabase-minimum-privilege-access-proposal-2026-11-20.md) and [evidence/approval checklist](supabase-inspection-evidence-checklist-2026-11-20.md). Baseline catalog inspection excludes optional ledger access and all queue/lease row counts. No existing role is verified; PUBLIC/inherited permissions can prevent a dedicated role meeting the strict profile. Local SQL tests: **15 passed, zero failures/skips**. No hosted operation or permission change. This proposal supersedes broader generic inspection examples; current synthetic-only data confirmation remains valid.
 
 17 November 2026. Local Phase 2 implementation is accepted for its approved scope. This document authorizes nothing. No hosted connection, SQL query, account creation, mail, fixture write, worker start or test was performed while preparing it. Only local planning documents changed.

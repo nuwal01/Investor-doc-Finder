@@ -1,5 +1,7 @@
 # IDF 2.2 first-search reliability investigation
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 ## Critical Turkcell follow-up — 25 October 2026
 
 **Fresh-search failure reproduced; reliable external availability is not established.** The user confirmed failure during search with default filters. The exact original manual task cannot be identified from the available privacy-preserving aggregate logs. Owner-authenticated recovery returned 404 for the candidate task IDs; that does not distinguish expiry from another owner, and no owner access control was bypassed. The findings below establish the cause of newly captured failures, not the unknown historical manual request.

@@ -1,5 +1,7 @@
 # IDF 2.1 external Linux/AMD64 validation handoff
 
+> 28 December 2026. This is the execution handoff for the exact ZIP. The [release record](../IDF-2.1-STATUS.md) identifies Git line-ending differences and the remaining gates. No qualifying run is recorded.
+
 **Gate blocked pending an authorized external runner.** The final candidate has passed local manifest verification. The earlier Linux images predate it. The owner closed local WSL investigation on 21 December. [Investigation and prior failures](linux-deployment-plan-2026-11-04.md)
 
 ## Runner and input

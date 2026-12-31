@@ -1,5 +1,7 @@
 # PDF retrieval investigation — 26 October 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 The recorded Turkcell failure was an **overall download deadline reached after HTTP 200 headers**, twice in one task. Historical partial-byte counts are unavailable, so a stalled body cannot be distinguished from a steadily slow transfer. Current live transfers succeed but vary. No first-download or end-to-end search speedup is established.
 
 Completed PDF bytes now support bounded same-task reuse and concurrent duplicate suppression. Separate connect/read limits and detailed failure metrics improve diagnosis without increasing the 25-second overall deadline. Financial acceptance and delivery hash checks are unchanged.

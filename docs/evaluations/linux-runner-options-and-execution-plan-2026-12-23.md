@@ -1,5 +1,7 @@
 # IDF 2.1 external runner decision — 23 December 2026
 
+> 28 December 2026 update. The repository inventory below is historical. GitHub now reports one active manual workflow, zero runs and main at `be9375e`. The workflow checks out a ref and omits private evidence export. No runner has qualified the ZIP. Use the [current source comparison](../VERIFICATION.md#candidate-evidence) and [release gates](../IDF-2.1-STATUS.md) alongside the external procedure.
+
 **Linux gate BLOCKED.** The repository cannot currently dispatch a GitHub-hosted validation job. No external runner has executed the candidate. The cheapest practical first trial is a disposable slot on an **existing, owner-authorized native x86-64 Linux machine** with Docker and no incremental charge. No such slot has been identified. There is no demonstrated qualifying paid or free alternative yet.
 
 ## What was actually checked

@@ -1,5 +1,7 @@
 # Autonomous local development and acceptance — 19 November 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 Current results are in the [10 December follow-up](acceptance-followup-2026-12-10.md): targeted Filelock security fix; **395 backend passes / seven skips**, **50 browser**, **16 SQL**, **nine built-static/fixture API scenarios**, clean audits and real offline capabilities. Earlier dated figures/failures below remain history. The master gate inventory still applies: hosted acceptance and infrastructure remain blocked, Chromium intermittency unexplained. Owner approved WSL startup/read-only inspection only; no Docker daemon or hosted operation followed. **NOT READY.**
 
 Status: **LOCAL BATCH COMPLETE; HOSTED/INFRASTRUCTURE ACCEPTANCE BLOCKED. NOT READY — CRITICAL BLOCKERS REMAIN.** This is the current master execution checklist; dated earlier reports remain historical evidence. No historical pass is counted as a fresh pass.

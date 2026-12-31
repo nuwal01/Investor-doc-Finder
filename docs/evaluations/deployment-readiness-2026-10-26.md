@@ -1,5 +1,7 @@
 # IDF pre-deployment readiness audit
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 ## Current decision — 10 December 2026
 
 **NOT READY — CRITICAL BLOCKERS REMAIN.** [Fresh evidence and all attempts](acceptance-followup-2026-12-10.md): **395 backend passed, zero failed, seven skipped, one warning, 182.52 s**; security **40 passed / one hosted skip**; **50 mocked browser / 16 embedded SQL / nine static+fixture API scenarios / two harness passes**; Ruff, TypeScript/build, lock, 63-package compatibility and real offline runtime pass. Initial audit exposed **30 Filelock advisories**; only Filelock upgraded **4.2.1 -> 4.3.0**, with two cache-lock regressions. Patched audits: **56 runtime / 63 development Python dependencies, zero findings/skips; 96+2 npm names, zero advisories**. Historical Chromium launch/cleanup cause remains unknown, despite this batch's passes. Krishana unchanged.

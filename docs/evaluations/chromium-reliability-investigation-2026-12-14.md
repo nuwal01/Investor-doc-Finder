@@ -1,5 +1,7 @@
 # Chromium reliability investigation — 14–15 December 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 ## Release review — 22 December 2026
 
 Windows full browser acceptance passed 62 cases, and the real Windows broker capability probe passed. These measurements leave the earlier renderer startup delay and cleanup overrun unexplained.

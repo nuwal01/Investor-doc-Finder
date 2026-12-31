@@ -1,5 +1,7 @@
 # Dependency security remediation — 16 November 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 Local remediation of GHSA-mf5v-w3w3-f6cg and GHSA-mmhr-3c5m-f64f. Historical November 15 audit findings remain preserved. Credential rotation is still unconfirmed: **Phase 1 remains BLOCKED — OWNER ACTION REQUIRED**. Krishana remains unverified / `source_unavailable`; no OCR or financial verification behavior changed.
 
 ## Dependency paths and reachability

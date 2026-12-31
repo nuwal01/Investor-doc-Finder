@@ -1,5 +1,7 @@
 # Supabase inspection evidence checklist — 20 November 2026
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 **14 December update.** Support has been asked about metadata-only inspection and the reply is pending, per the owner. The [current handoff](supabase-hosted-inspection-handoff-2026-12-14.md) specifies the ordered evidence checks, the catalog-only record-access script and the decision for each support outcome. The optional ledger remains deferred. Use catalog evidence for record-access denials throughout this inspection.
 
 ## Owner custodian clarification — 21 November 2026

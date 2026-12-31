@@ -1,5 +1,7 @@
 # Product requirements
 
+IDF 2.1 supports one issuer and reporting period per request. The requirements below define acceptance criteria. See [release status](IDF-2.1-STATUS.md) for the environments in which they have been exercised and [API behavior](API.md) for request and error handling.
+
 ## International discovery diagnostics — 25 October 2026
 
 Prefer established issuer sources and their document links while retaining bounded fallback discovery. An official page without report downloads may trigger one early existing alternate query; a landing page is never a successful PDF. An actual Annual Financial Statements cover can qualify only with the same complete statements, substantive notes, independent audit, governance, issuer, period, language, provenance and explicit-filter checks. Combined audits must keep consolidated and standalone statement sets distinct.
@@ -27,7 +29,7 @@ A simplified, AI-powered tool to find investor relations reports using natural l
 
 ## Verification contract
 
-Success requires evidence for company identity, annual report type, reporting period, language, official origin, and real parseable PDF bytes. An official company page can establish provenance for an external PDF. Upload dates and URL suffixes do not establish report period or document validity. Retrieved content is untrusted data, never executable agent instructions. The RR Kabel 2022 case must resolve to FY 2021–2022 through live discovery; its reference URL must not be seeded into the catalogue.
+Success requires evidence for company identity, annual report type, reporting period, language, official origin, statement basis, and real parseable PDF bytes. Require coherent annual balance sheet, income and cash-flow tables with figures, substantive notes and independent audit evidence. A full Universal Registration Document can qualify under the same checks. Sustainability reports and interim extracts fail. An official company page can establish provenance for an external PDF. Upload dates and URL suffixes do not establish report period or document validity. Retrieved content is untrusted data, never executable agent instructions. The RR Kabel 2022 case must resolve to FY 2021–2022 through live discovery; its reference URL must not be seeded into the catalogue.
 
 ## Agent and memory
 
@@ -35,13 +37,15 @@ An explicit bounded loop chooses from validated search, inspect, fetch, and refo
 
 ## Privacy and access
 
-Supabase email/password Auth; protected API requests validate tokens server-side. Shared company/report data is readable by authenticated users and writable only by trusted backend operations. History and saved reports are owner-only under RLS and backend authorization. Secrets stay server-side. New migrations affect only IDF-owned objects. Raw queries live only in private history. Authenticated PDF delivery accepts report IDs, validates network destinations and redirects, blocks private networks, limits downloads, and uses safe filenames.
+Supabase email/password Auth; protected API requests validate tokens server-side. Shared company/report data is readable by authenticated users and writable only by trusted backend operations. History and saved reports are owner-only under RLS and backend authorization. Secrets stay server-side. New migrations affect only IDF-owned objects. Raw query text is owner-scoped in active tasks and private history. Interpretation and discovery can send request content to providers. Exclude personal queries from shared records and logs. Authenticated PDF delivery accepts report IDs, validates network destinations and redirects, blocks private networks, limits downloads, and uses safe filenames.
 
 ## Errors and accessibility
 
 Distinct outcomes: clarification, not found, could not verify, source unavailable, provider limit, configuration unavailable, execution limit, and PDF download failure. Errors give a useful next step without leaking provider secrets or reasoning. Use labeled inputs, keyboard controls, visible focus, live progress, accessible dialogs, responsive layout, and reduced-motion support.
 
 ## Acceptance
+
+Require identical verified bytes across Preview, Open and Download. A changed revision must fail safely. Recheck the following against the approved staging target.
 
 - Signup, login, recovery, logout, history, and saved lists work with configured Supabase.
 - Several real company searches and the RR Kabel reference pass live discovery and full verification.

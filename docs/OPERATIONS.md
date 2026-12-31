@@ -1,4 +1,13 @@
-# Local search diagnostics
+# Operations, troubleshooting and recovery
+
+For the current decision use [IDF 2.1 status](IDF-2.1-STATUS.md) and [Render staging](RENDER.md). The dated notes describe earlier environments. For hosted metadata access use the [December handoff](evaluations/supabase-hosted-inspection-handoff-2026-12-14.md).
+
+## Triage on a separate staging service
+
+- If startup fails, check the image digest, `PORT`, production configuration, packaged assets and last `runtime_preflight` stage. Keep traffic off an instance that fails sandbox or worker cleanup checks.
+- If `/api/live` succeeds while `/api/ready` fails, correlate `readiness_changed` with Auth/catalogue availability, readiness cache and worker health. Investigate repeated restarts before resuming admission.
+- On delivery mismatch, preserve the request identifier and authorized digest evidence. Reverify the source before reuse. On privacy failures stop access, restrict logs and escalate to the owner. Never copy bearer tokens, private queries or callback links into incident reports.
+- Before acceptance, agree an alert destination, retention policy, response owner and thresholds for 429/5xx, failed jobs, restarts, CPU, memory, PIDs and temporary storage. Test delivery and recovery with approved staging traffic. Keep the prior compatible image digest, static build and private configuration version available for rollback.
 
 ## Release review — 22 December 2026
 
@@ -20,8 +29,8 @@ The four versions listed below form the October baseline. The December FK index 
 
 1. The current project's development/testing purpose is owner-confirmed. Record its actual data classification, approved fixture boundary and authorized operators; do not assume existing data is synthetic/disposable. If the required acceptance operations cannot be isolated from existing users/jobs, separately authorize another isolated destination. Keep credentials private. Existing `.env` or account files do not authorize test writes.
 2. Record intended frontend/API HTTPS origins, exact CORS origins, two controlled inboxes, permitted test-account creation/deletion and a finite test window. No paid search runs until an explicit maximum request/credit allowance is recorded.
-3. Inspect the migration ledger and schema read-only before applying anything. Compare these four versions: `20261014181841`, `20261014182131`, `20261020093819`, `20261021142430`. Compare tables, columns, foreign keys, indexes, RLS, grants and function privileges with the corresponding files in `supabase/migrations/`; do not infer completeness from a successful zero-row readiness query.
-4. After explicit resumption approval and verified metadata-only access, use the current `scripts/inspect_phase2_catalog_readonly.sql` and separate `scripts/inspect_phase2_migrations_readonly.sql` through an existing reviewed connection. Do not use the ordinary dashboard SQL Editor under `postgres`, service-role or broad administrator/data-reader authority. The historical query examples below are incomplete and are not the current execution procedure. Compare definitions, not counts; a ledger discrepancy requires reviewed planning, never automatic replay.
+3. Ledger access is deferred. Compare the target schema only after authorized metadata collection. Check the separately proposed December index (`20261212094036`) alongside the October baseline versions `20261014181841`, `20261014182131`, `20261020093819`, `20261021142430`. Compare tables, columns, foreign keys, indexes, RLS, grants and function privileges with the corresponding files in `supabase/migrations/`; do not infer completeness from a successful zero-row readiness query.
+4. After explicit resumption approval and verified metadata-only access, use the current `scripts/inspect_phase2_catalog_readonly.sql` through an existing reviewed connection. The separate `scripts/inspect_phase2_migrations_readonly.sql` requires explicit resumption of ledger access. Do not use the ordinary dashboard SQL Editor under `postgres`, service-role or broad administrator/data-reader authority. The historical query examples below are incomplete and are not the current execution procedure. Compare definitions, not counts; a ledger discrepancy requires reviewed planning, never automatic replay.
 
 ```sql
 select version from supabase_migrations.schema_migrations order by version;
@@ -51,6 +60,8 @@ select conrelid::regclass, conname, pg_get_constraintdef(oid)
 
 ### Controlled-inbox Auth and email acceptance
 
+For public signup and recovery, configure custom SMTP in Supabase Dashboard under Authentication → Emails → SMTP Settings before production approval. The [built-in sender](https://supabase.com/docs/guides/auth/auth-smtp) is for team addresses, is best effort and is tightly rate limited. Check Authentication → Rate Limits and URL Configuration. A successful request or mail event does not establish inbox delivery. After a 429, wait for the provider limit to reset. The UI guards repeat email submissions for one minute in the current page, which does not predict when the provider will accept another request.
+
 No genuine delivery was performed in Batch 4. Before executing this checklist, owner must configure the isolated project, SMTP and controlled inboxes. Keep email confirmation enabled. Review email provider enablement, signup policy, confirmation requirement, token/link expiry, rate limits, password policy and session/refresh settings; record effective values privately without credentials.
 
 Review Auth URL Configuration: Site URL must be the approved frontend origin; permit the exact signup return origin and `/?auth=recovery` callback used by `web/src/AuthDialog.tsx`. Avoid broad production redirect wildcards. Confirm templates use the intended confirmation/recovery link and redirect. Supabase documents [redirect behavior](https://supabase.com/docs/guides/auth/redirect-urls) and [email templates](https://supabase.com/docs/guides/auth/auth-email-templates).
@@ -75,14 +86,14 @@ Restore procedure once those prerequisites exist:
 
 1. Disable acceptance traffic/jobs to the isolated destination; retain its identity and pre-restore state. Time the recovery from the first action until acceptance succeeds.
 2. Restore the authorized backup using its documented format-specific procedure. Keep logs private/sanitized; do not run schema migrations automatically afterward.
-3. Run the ledger/schema queries above and compare all four migration definitions, relationships, indexes, RLS and grants. Resolve any version mismatch explicitly before booting the app.
+3. Use the authorized inspection route to compare the restored schema with the versions approved for that backup, including relationships, index state, RLS and grants. Keep deferred ledger access separate. Resolve any version mismatch explicitly before booting the app.
 4. Compare pre-recorded representative counts/identifiers/checksums for companies, verified reports and their verification evidence; history and saved ownership; feedback and revalidation jobs/leases. Verify referential integrity and do not expose query text in the report.
 5. Run two-account denial/ownership checks and privileged-role checks. Boot one compatible API instance, check live/ready/health, inspect interrupted tasks and confirm existing catalogue/history/saves survive. Measure data loss against the backup timestamp and agreed RPO.
 6. Record measured RTO, discrepancies, operator and result. Keep production unchanged. Dispose of the isolated restored copy only under its agreed retention/cleanup authorization.
 
 ### Release and rollback checklist
 
-- Record reviewed source identity. This checkout currently has untracked source and no reviewed release commit; `.local/batch4-inventory.json` hashes are a working-copy snapshot, not a release. Obtain explicit authorization before staging, committing, tagging or publishing.
+- Record reviewed source identity. Record the approved staging revision and compare it with the [tested input](IDF-2.1-STATUS.md#release-identity). The earlier `.local/batch4-inventory.json` describes a historical snapshot. Obtain explicit authorization before staging, committing, tagging or publishing.
 - Record `uv.lock`, both npm lockfiles, build asset/image hashes, runtime versions and build configuration names. Store server credentials separately. Build the actual intended HTTPS configuration and verify deep links, CORS, Auth callbacks, security headers and PDF actions on that origin.
 - Identify and retain a previous known-good application artifact plus compatible configuration version; none has been established here. Review database compatibility of both versions before release. Database migration rollback is not implied by an application rollback.
 - For an authorized restart, stop new admissions, allow bounded delivery shutdown and cancel/join active owned workers. Do not silently resubmit interrupted searches. After restart, old task IDs can return 404; consult owner history and explicitly retry only at user request.
@@ -102,7 +113,7 @@ For a genuinely empty catalogue, set `PYTHONPATH=.` and run `.venv/Scripts/pytho
 
 Transient polling errors trigger at most three additional GETs with 1/2/3-second delays. Exhaustion displays an unknown outcome and a manual same-task check. Neither path submits duplicate discovery. PDF download timeouts remain source failures, including when unrelated downloaded PDFs also fail content verification. No new source timeout or provider budget was introduced.
 
-Keep the application local. Normal startup enables database-writing revalidation, so verify the destination and obtain the required worker/write authorization first; this mission does not authorize normal startup. Use a verified working Python interpreter to invoke `-m uvicorn src.api.app:app --host 127.0.0.1 --port 8000` and invoke Vite directly through Node from `web` (`node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort`). Native commands do not require a PowerShell execution-policy bypass. Confirm ports are free and identify owned processes before any restart; do not reuse stale PID files blindly. The original `.venv` launcher currently references an unavailable Python home, so verify the interpreter before starting. Do not print runtime environment files, account fixtures or authorization headers.
+Keep the application local. Normal startup enables database-writing revalidation, so verify the destination and obtain the required worker/write authorization first; this mission does not authorize normal startup. Use a verified working Python interpreter to invoke `-m uvicorn src.api.app:app --host 127.0.0.1 --port 8000` and invoke Vite directly through Node from `web` (`node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort`). Native commands do not require a PowerShell execution-policy bypass. Confirm ports are free and identify owned processes before any restart; do not reuse stale PID files blindly. The original `.venv` launcher referenced an unavailable Python home in December, so verify the interpreter before starting. Do not print runtime environment files, account fixtures or authorization headers.
 
 ## Correlating a search
 

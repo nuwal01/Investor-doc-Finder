@@ -1,5 +1,7 @@
 # Owner-assisted Stage 1 metadata workflow — not executed
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 **Current handoff, 14 December 2026.** The owner reports the Support inquiry was sent and a reply is pending. Hosted access is still unverified. Use the [ordered inspection and Support decision guide](supabase-hosted-inspection-handoff-2026-12-14.md) before any separately approved collection. The November entries below record the earlier state.
 
 ## Owner custodian clarification — 21 November 2026

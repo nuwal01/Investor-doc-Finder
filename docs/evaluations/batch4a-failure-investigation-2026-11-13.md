@@ -1,5 +1,7 @@
 # Batch 4A — failure investigation, 13 November 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 Subsequent [Batch 4B investigation](batch4b-safe-ocr-2026-11-13.md) prepares native Tesseract execution under the existing parser controls, without changing PowerShell policy/trust. No native engine/English data was found, and the owner requires approval before installation. Real OCR and Krishana acceptance remain blocked; the audit date is visually identified as 11 May 2024 on physical page 116. Batch 4A findings/results below remain historical and unchanged; the native route supersedes signing as the preferred preparation path, not as a passed engine test.
 
 **NOT READY — CRITICAL BLOCKERS REMAIN.** Current Windows backend: **345 passed, zero failed, four skipped**. This does not explain or erase the historical six failures. One confirmed OCR error-classification defect was corrected; neither the historical deadline issue nor English OCR acceptance is closed. No hosted, Linux or Render acceptance occurred.

@@ -1,5 +1,9 @@
 # Integration decisions
 
+[IDF 2.1 status](IDF-2.1-STATUS.md) · [Configuration](README.md#environment-variables) · [Staging](RENDER.md)
+
+Production startup requires both provider keys even when a deterministic search can skip model calls. Configured database access starts the revalidation worker. The browser receives only public project settings and the API origin. Require staging-only credentials and explicit worker authorization. The image provisions the model at build time and searches use its local cache.
+
 Official documentation was checked during implementation on 14 October 2026. Runtime integrations use validated HTTP payloads, not invented SDK methods. Installed dependency compatibility is recorded in `uv.lock` and `web/package-lock.json`.
 
 ## Providers and trust
@@ -11,7 +15,7 @@ Official documentation was checked during implementation on 14 October 2026. Run
 
 ## Embeddings
 
-Use [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), model version 1.5, 384 dimensions, through pinned FastEmbed 0.9.0 and ONNX Runtime. It runs on CPU independently of Groq and embeds public report metadata only. Install the `embeddings` extra to enable it. Initial model download needs network access and a writable local model cache; weights are approximately 67 MB, and runtime memory can reach several hundred MB. A GPU is not required. Pinning the Python environment does not make remote model mirrors immutable; keep the downloaded model cache for reproducibility.
+Use [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), model version 1.5, 384 dimensions, through pinned FastEmbed 0.9.1 and ONNX Runtime. It runs on CPU independently of Groq and embeds public report metadata only. Install the `embeddings` extra to enable it. Initial model download needs network access and a writable local model cache; weights are approximately 67 MB, and runtime memory can reach several hundred MB. A GPU is not required. Pinning the Python environment does not make remote model mirrors immutable; keep the downloaded model cache for reproducibility.
 
 The model is English-focused, so other-language requests retain exact metadata matching and may get weaker semantic suggestions. Similarity is not evidence for company identity or a reporting period. If wording does not resolve an exact company, semantic metadata retrieval can offer company clarification choices; the user confirms a canonical identity before exact metadata determines whether a report can be returned. An unavailable embedding model must not prevent a valid exact match or deterministic discovery.
 
@@ -23,4 +27,4 @@ Equivalent queries coalesce using normalized company and requested metadata in p
 
 ## Limitations to retain visibly
 
-Company-domain discovery is conservative: it requires a company-matching domain plus inspected identity and investor context. Companies with unrelated brand/domain names may need a more precise legal name or a trusted catalogue entry. Website identity checks are heuristics, not a substitute for a curated legal-entity registry. Scanned/image-only reports, inaccessible or JavaScript-only investor pages, and ambiguous reporting periods should fail verification, never receive invented evidence. The verification report identifies which live paths were actually exercised.
+Company discovery can use inspected publisher identity and investor navigation even when an official domain differs from the issuer name. Supported filing authorities and inspected issuer links are other provenance paths. Website identity checks are heuristics, not a substitute for a curated legal-entity registry. The broker can inspect JavaScript listings and bounded OCR can recover some damaged text. Inaccessible sources, incomplete statements and uncertain periods remain unresolved. The verification report identifies which live paths were actually exercised.

@@ -1,5 +1,7 @@
 # IDF hosted Supabase inspection handoff — 14 December 2026
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 **Hosted inspection is on hold.** The owner reports that Supabase Support has been asked about metadata-only inspection for Free development project `mvgadwejgnqxzalsnefm`. Its response is pending. The owner approved the baseline catalog design for feasibility review. A suitable login, a supported export route and hosted schema parity are still unverified. Migration `20261212094036` remains unapplied. This handoff prepares local evidence collection materials.
 
 ## Choose the route when Support replies

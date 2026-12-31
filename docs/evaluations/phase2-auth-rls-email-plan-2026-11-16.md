@@ -1,5 +1,7 @@
 # Phase 2 Auth, RLS and email acceptance — inspection and plan
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 10 December local revalidation: **16 embedded SQL tests and 50 desktop/mobile mocked-browser tests pass**; complete backend **395 passed / seven skips**, including the deliberately unexecuted hosted-Auth case. [Current evidence](acceptance-followup-2026-12-10.md). Corrected stale A1/owner-workflow wording to exclude migration ledger and row counts from baseline access; ledger remains separately deferred. No hosted connection, accounts, mail, SQL, policy or fixture write. Role evidence/support response remains missing; no P2 hosted requirement is newly passed.
 
 ## Current local acceptance and data scope — 20 November 2026

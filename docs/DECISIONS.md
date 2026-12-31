@@ -1,5 +1,9 @@
 # Technical decisions
 
+## 28 December 2026 — Staging isolation
+
+The [release record](IDF-2.1-STATUS.md) supersedes older status summaries. Use a separate reviewed staging source and new Render services. The legacy service was linked to `main` with auto-deployment. A newer public Git revision does not establish what Render serves. Preserve the tested archive and record exact image and static build identities separately. No infrastructure or production approval follows from this decision.
+
 ## Release review — 22 December 2026
 
 Retain one instance and one API process. Bind PDF controls to the displayed digest and invalidate only the revision that changed. Reject conflicting issuer identities and report titles. Reserve hosted acceptance for target-bound evidence. Keep the candidate local while Linux runtime validation and isolated hosting access are outstanding.

@@ -1,5 +1,7 @@
 # Batch 4B.1 — vetted native OCR installation, 14 November 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 **Installation and real English recognition succeeded. Krishana remains UNVERIFIED / `source_unavailable`. IDF is NOT production-ready.** The owner explicitly authorized this local installation, superseding Batch 4B's installation gate. No administrator privileges, global PATH changes, PowerShell execution-policy changes or file-trust changes were needed.
 
 Follow-up: [physical page 127 investigation](#physical-page-127-follow-up--14-november-2026) identifies a sideways low-resolution equity table. Orientation-only diagnostics improve speed/readability but retain incorrect amounts/dates; no diagnostic text or relaxed limit was promoted into production verification.

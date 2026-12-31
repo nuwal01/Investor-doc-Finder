@@ -1,5 +1,14 @@
 # Architecture
 
+As of 31 December, Linux Arabic OCR runs native Tesseract with pinned Arabic data inside the parser budget. Windows uses Tesseract.js. The Vercel frontend calls a separate Render staging API over HTTPS and uses the existing Supabase project for Auth. Hosted qualification remains open. See the [release status](IDF-2.1-STATUS.md).
+
+
+## IDF 2.1 deployment boundaries
+
+The [staging topology](RENDER.md) separates static browser assets, one image-backed API instance and one isolated Supabase project. The API process owns interactive tasks, admission limits and a serial revalidation worker. Supabase persists catalogue evidence, private history, saves, feedback, leases and jobs. PDF blobs are fetched on demand. No persistent API disk is planned.
+
+The browser supplies the expected digest with a verified report ID. Both sides check the bytes. A newer revision can reuse the same ID, so a mismatch returns a conflict before fetching. See [API](API.md) and [current acceptance](IDF-2.1-STATUS.md). The dated engineering notes below explain how the runtime evolved.
+
 13 November 2026 — English OCR remains inside the isolated PDF worker. It selects a preinstalled native Tesseract executable on either OS and invokes it without a shell; Windows falls back to the existing policy-governed Windows.Media.Ocr helper only when native OCR is absent. Engine/data provisioning is an operator prerequisite, never a request-time download. Required/unresolved page metadata separates unavailable extraction from financial-content rejection. No process topology, resource limit or acceptance standard changed. [Batch 4B evidence and untested engine gate](evaluations/batch4b-safe-ocr-2026-11-13.md).
 
 10 November 2026: browser rendering optionally accepts a bounded `BrowserDiagnostics` collector. Node emits sanitized lifecycle timings only when requested; normal fetch/result brokering and teardown remain intact. Manual Linux CI drafts use existing Docker targets with mounted validation helpers; they are not executed infrastructure. [Evidence and Linux containment gap](evaluations/deployment-readiness-2026-10-26.md#chromium-startup-diagnostics-and-linux-workflow-preparation---10-november-2026).
@@ -14,7 +23,7 @@ Batch 2 runtime update (2 November 2026): `scripts/start_production.py` starts o
 
 PDF retrieval update (26 October): the fetcher scopes completed HTML/PDF bytes and duplicate-read locks to one search (eight entries, download cap plus 8 MiB; 32 lock keys). Reuse preserves redirect provenance and size budgets and does not skip verification. Connect/read limits are independent; the overall deadline includes lock wait and redirects. Delivery remains an independent fetch/hash check. See [measured evidence and limits](evaluations/pdf-retrieval-2026-10-26.md).
 
-IDF 2.2 adds task-correlated monotonic stage summaries and payload-free HTTP timing across search, source, Auth and catalogue transports. Detailed task events remain bounded and owner scoped; aggregates continue beyond the 500-event detail limit. `TaskManager` records queue/history/cleanup separately from result completion. Request-local page inspections (eight/8 MiB) and permanent denials (32 destinations) supplement existing HTML reuse; they do not cross task boundaries or cache verified PDF delivery. No worker architecture, schema or production integration changed. See [operations](OPERATIONS.md) and [measured first-search findings](evaluations/first-search-2026-10-25.md).
+The first-search investigation introduced task-correlated monotonic stage summaries and payload-free HTTP timing across search, source, Auth and catalogue transports. Detailed task events remain bounded and owner scoped; aggregates continue beyond the 500-event detail limit. `TaskManager` records queue/history/cleanup separately from result completion. Request-local page inspections (eight/8 MiB) and permanent denials (32 destinations) supplement existing HTML reuse; they do not cross task boundaries or cache verified PDF delivery. No worker architecture, schema or production integration changed. See [operations](OPERATIONS.md) and [measured first-search findings](evaluations/first-search-2026-10-25.md).
 
 The [module inventory](PROJECT_STRUCTURE.md) lists file responsibilities. This page shows runtime connections; [FLOW.md](FLOW.md) covers execution order.
 
@@ -81,11 +90,11 @@ sequenceDiagram
             Agent->>Agent: Try next allowed candidate or finish with specific status
         end
     end
-    UI->>API: Poll GET /api/tasks/{id}
+    UI->>API: Poll GET /api/tasks/{task_id}
     API-->>UI: Owner-scoped result or status
-    UI->>API: GET /api/reports/{id}/pdf
+    UI->>API: GET /api/reports/{report_id}/pdf?expected_sha256=…
     API->>Source: Safe refetch, compare SHA-256
-    API-->>UI: Verified PDF bytes or download failure
+    API-->>UI: Verified PDF bytes, revision conflict or source failure
 ```
 
 Relevant failure paths: clarification or conflicting filters stop before discovery; missing Supabase blocks search; provider and source limits produce bounded statuses; stale fixed-period cache entries are reverified or quarantined; a latest result requires a complete recent discovery pass; a changed PDF fails delivery. `src/tools/document_identity.py`, `src/tools/financial_content.py`, `src/tools/report_evidence.py`, and `src/tools/ocr.py` contribute content and navigation evidence.

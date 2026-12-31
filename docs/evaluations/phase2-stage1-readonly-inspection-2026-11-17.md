@@ -1,5 +1,7 @@
 # Phase 2 Stage 1 — partial read-only hosted inspection
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 20 November update: the owner confirms the intended development project contains **only synthetic/test data**. This supersedes the unknown-data question below, not the access/authorization gate. Owner does not know of an existing sanitized permission export; no suitable role/profile has been verified. No hosted connection or SQL occurred. Local PGlite now executes the inventory scripts against synthetic roles and tests current-role column/sequence coverage; **15 combined SQL tests pass**, not hosted inspection. [Current evidence](autonomous-acceptance-2026-11-19.md). Stage 1 remains partial/access-blocked; no hosted acceptance pass.
 
 17 November 2026. **PARTIAL — full inventory blocked by missing suitable read-only access. No hosted acceptance requirement is declared passed.**

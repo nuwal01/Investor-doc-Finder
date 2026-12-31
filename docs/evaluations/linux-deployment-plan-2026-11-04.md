@@ -1,5 +1,7 @@
 # IDF Linux and Render deployment audit — 4 November 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 ## Release review — 22 December 2026
 
 The December release candidate includes changed runtime sources and dependency lockfiles. The previous image builds predate this candidate. Local investigation stays deferred under the 21 December decision. A qualifying external runner must build and validate the current inputs.

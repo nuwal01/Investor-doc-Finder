@@ -41,6 +41,16 @@ if (Get-Listener 5173) {
 
 $proxyHealth = (Wait-Endpoint 'http://127.0.0.1:5173/api/health').Content | ConvertFrom-Json
 if ($proxyHealth.status -ne 'ok') { throw 'The frontend proxy could not reach the API.' }
+if ($proxyHealth.configured.supabase) {
+    # Health only reports configuration presence. Check the actual listener,
+    # including when reusing one started in a network-restricted session.
+    try {
+        $ready = Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/ready' -TimeoutSec 5 -MaximumRedirection 0
+        if ($ready.status -ne 'ready') { throw 'Not ready' }
+    } catch {
+        throw 'API is running but dependency readiness failed. Check the API process network access to Supabase, configuration and worker health before signing in.'
+    }
+}
 Write-Output 'Website: http://127.0.0.1:5173/'
 Write-Output 'API health: http://127.0.0.1:8000/api/health'
 Write-Output "Background server logs: $runtimeDir"

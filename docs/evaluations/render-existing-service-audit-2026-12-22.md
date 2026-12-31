@@ -1,5 +1,7 @@
 # Existing Render service audit — 22 December 2026
 
+> 28 December 2026 update. This audit records the earlier service snapshot. GitHub main has since advanced to `be9375e`. The live revision and health after that change remain unverified. Keep the legacy service untouched. [Current status](../IDF-2.1-STATUS.md) · [Staging runbook](../RENDER.md)
+
 **Existing service unsafe to reuse for IDF 2.1. Retain it untouched.** The public service answers the legacy API contract. A separate staging backend and Static Site protect existing callers and the live auto-deploy branch.
 
 ## Evidence and access

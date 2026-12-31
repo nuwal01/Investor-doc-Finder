@@ -1,5 +1,14 @@
 # Implementation checklist
 
+## Active work on 31 December 2026
+
+Use the [staging and production checklists](IDF-2.1-STATUS.md#staging-acceptance-checklist) for sign-off. The sections below this list are historical snapshots. Earlier checkboxes apply to their original runs.
+
+- [ ] Review staged documentation against the current qualification branch before pushing.
+- [ ] Qualify Chromium on an eligible Linux host and finish all five acceptance checks. Resolve the Pillow advisory disposition.
+- [ ] Identify qualifying free compute, approve the separate Render API and capture its HTTPS origin. Confirm isolation in the existing Supabase project and test hosted Auth, RLS and inbox delivery.
+- [ ] Exercise target monitoring, capacity, shutdown and isolated recovery. Preserve the unresolved Chromium, Krishana Phoschem and Arabic extraction cases.
+
 ## Release review — 22 December 2026
 
 Completed local search, delivery, Auth, recovery rehearsal and release-build checks. Obtain a qualifying Linux Docker runner, reviewed Render staging target and source or registry release identity, isolated Supabase credentials and worker authorization, actual backup and rollback artifact, hosted alert destination and measured capacity. The Support reply and controlled inbox approvals are pending. Review Unicode issuer uniqueness and storage of distinct statement bases before claiming support for colliding records. Krishana Phoschem remains unverified.

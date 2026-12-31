@@ -1,5 +1,7 @@
 # Supabase findings assessment — 12 December 2026
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 **Local disposition:** one foreign-key index migration prepared, two intentional RLS findings covered by regression tests, ten existing secondary indexes retained. Signup and recovery can display a compromised-password rejection and accept a retry. The hosted Auth warning remains open.
 
 **Hosted evidence:** the supplied read-only assessment identified Investor Document Finder as `ACTIVE_HEALTHY`, PostgreSQL 17.12, region `ap-northeast-1`, with **no health-advisor findings**. The assessment supplied the unused-index count and FK column position. It did not supply per-index names, a statistics interval, a ledger or an effective grant inventory. This review used local files, disposable databases, browser fixtures and public vendor documentation. Hosted schema parity, Auth behavior, user isolation and delivered email remain open acceptance gates.

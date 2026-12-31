@@ -1,5 +1,7 @@
 # Production acceptance follow-up — 10 December 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 Status: **LOCAL SECURITY FIX AND AVAILABLE VALIDATION COMPLETE; NOT READY — CRITICAL BLOCKERS REMAIN.** This supersedes older test/audit totals only where fresh results are explicitly recorded. [Roadmap](production-acceptance-roadmap-2026-11-12.md), [master requirement/R01–R14 inventory](autonomous-acceptance-2026-11-19.md) and [November runtime failures](runtime-diagnostics-2026-11-24.md) remain part of the evidence. This is not a claim that every remaining local reliability issue or hosted requirement is resolved.
 
 ## Scope and safeguards

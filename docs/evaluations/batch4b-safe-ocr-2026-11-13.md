@@ -1,5 +1,7 @@
 # Batch 4B — safe OCR execution and financial evidence, 13 November 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 **14 November follow-up:** the owner subsequently authorized installation. [Batch 4B.1](batch4b1-tesseract-installation-2026-11-14.md) installed verified Tesseract 5.5.4-1 / English 4.1.0-3 and established real English recognition without policy/trust changes. Explicit configured paths supersede the PATH-only installation proposal below. A stricter OpenMP thread cap corrects a demonstrated native-runtime issue. Krishana's individual audit/date pages now have real OCR evidence; complete verification still returns unavailable. The original Batch 4B results and restrictions below remain historical, not current installation status.
 
 **PARTIAL / BLOCKED — NATIVE ENGINE INSTALLATION REQUIRES OWNER APPROVAL. NOT PRODUCTION-READY.** Direct native dispatch and bounded failure handling are implemented and tested with fixtures. Final backend: **370 passed, zero failed, four deliberate live skips**. **No real English OCR executed in Batch 4B.** No Tesseract executable or English traineddata was located in the inspected environment. Krishana remains unverified; visible audit evidence is not substituted for automated verification.

@@ -1,5 +1,7 @@
 # Owner preflight for migration 20261212094036
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 **Decision on 12 December 2026 — HOLD.** The local replay proves that migration `20261212094036` adds one B-tree on `public.idf_report_issues(report_id)`. The hosted advisor reported a missing FK index. A complete hosted index inventory and a tolerable write window are still unverified. [Migration](../../supabase/migrations/20261212094036_report_issues_report_id_index.sql) · [Local replay and assessment](supabase-findings-assessment-2026-12-12.md)
 
 ### 1. Establish what exists on the target

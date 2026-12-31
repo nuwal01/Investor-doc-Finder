@@ -1,5 +1,7 @@
 # Batch 4 — non-Linux production acceptance
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 Date: 11 November 2026, Asia/Calcutta. **Public launch remains blocked.** Windows passes do not establish Linux/Render compatibility, hosted privacy, email delivery, credential revocation or recoverability.
 
 Statuses: **PASS** = executed with evidence; **FAIL** = executed and failed; **BLOCKED** = missing prerequisite; **NOT RUN** = intentionally not attempted; **DEFERRED** = explicitly postponed. A local PASS closes only its stated boundary.

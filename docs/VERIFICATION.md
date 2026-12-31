@@ -1,5 +1,35 @@
 # IDF verification report
 
+Current counts and artifact identity are maintained in the [release status](IDF-2.1-STATUS.md). The sections below preserve dated evidence.
+
+
+## Documentation checks on 28 December 2026
+
+The seven frontend configuration and lifecycle tests passed together from the repository root with `node --test web/vite.public.test.mjs web/fixture-server.test.mjs tests/acceptance_harness.test.mjs`. The full backend, browser, integration and database counts below come from the earlier retained runs.
+
+On the extracted candidate, `python -m pytest -q -p no:cacheprovider tests/test_http_safety.py -k "unsafe_production_config or production_has_one_worker"` passed 14 cases, with eight deselected and the existing Starlette warning. The original acceptance launcher referenced an unavailable interpreter. The rerun used installed CPython 3.12.16 and the existing project packages. No hosted or migration tests were run in this review.
+
+## Candidate evidence
+
+[Current IDF 2.1 decision](IDF-2.1-STATUS.md) · [Local commands](README.md#checks) · [Target checks](RENDER.md#verify-a-controlled-deployment)
+
+**28 December review of the 23 December run.** The ignored evidence directory `.local/gates-873018bc-1223/` is local to the validation workstation. The table allows a reviewer to distinguish test scope and retries without distributing raw logs.
+
+| Evidence | Observation |
+| --- | --- |
+| `input.json` and `configuration.json` | All 129 input hashes matched. The local rebuild produced the identical archive. Docker COPY sources, stage selection and wrapper flags checked statically. |
+| `backend.log` and `backend.xml` | 483 passed, 7 skipped, 0 failed in 233.41 s. Windows Python 3.12.16, existing matched packages. Starlette warned about httpx in TestClient. Three live discovery, one hosted Auth and three POSIX ownership tests skipped. |
+| `browser-node24.log` and `integration.json` | 62 desktop/mobile browser passes. Nine separate built-static and FastAPI scenarios used mock Auth and fixture stores/discovery/PDF. Preview, Open and Download each returned SHA-256 `d61dbecaaf03f295cda588dccbf27c9ea6c32c17c98637df8bb8192a19e2c9f1`. |
+| `harness-node24.log` and `harness-root-node24.log` | Five guards passed. Two harness cases failed when launched from an extraction missing the repository-only helper. Both passed from the project root. Seven distinct cases passed across those runs. |
+| `isolated-db.log` | 20 PGlite policy/access cases. The 21 December full package test also included `recovery.test.mjs`, which exercised three fresh synthetic restores. No hosted restore. |
+| `build-node24.log`, `ruff.log`, `startup-probes.json` and `offline-runtime.log` | Clean Render build with test settings and TypeScript, Ruff, safe startup refusals, fixture readiness 200 → 503 → 200, Windows parser, browser, OCR and cached embeddings passed. |
+| `python-audit.json`, `npm-audit-connected.json` and `db-npm-audit.json` | 63 Python packages checked. Pillow 13.0.0 via FastEmbed flagged once, medium severity. Both npm audits returned zero findings. The earlier clean Python audit is superseded. [Advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) |
+| `base-manifests.json` and `wrapper-tests/checks.json` | Base manifest availability and stubbed wrapper modes, collision handling and cleanup verified. Linux containers, actual resource enforcement and hosted sandbox remain open. |
+
+The working files matched the ZIP on 28 December. At `be9375e`, Git stores LF where the ZIP contains CRLF in `src/tools/document_identity.py`, `src/tools/fetcher.py`, `tests/test_api.py`, `web/src/App.tsx`, `web/src/ReportCard.tsx`, `web/src/types.ts` and `web/tests/workspace.spec.ts`. The other 122 input blobs match exactly. Record fresh qualification for any alternate source bytes.
+
+Earlier results below retain their original dates, release labels, test populations and access limitations.
+
 ## Release review — 22 December 2026
 
 The 21 December Windows backend run passed 482 tests with seven skips (three live discovery, one hosted Auth, three POSIX shell fixtures) and one Starlette warning. The final invalidation and privacy subset passed 97 tests. Desktop/mobile Playwright passed 62/62, built frontend plus fixture API passed nine scenarios, and embedded PostgreSQL passed 21/21 including three synthetic restores. The real Windows parser, sandboxed browser broker, English OCR, Arabic engine and offline embedding probe passed. Ruff, TypeScript and clean Render-mode static compilation passed. Vite was patched from 8.3.4 to 8.3.7. Public registry audits found zero advisories in 102 web and two database-test package names and 63 Python packages. The original project Python launcher points to a missing interpreter. Checks used a local Python 3.12.16 adapter with the project packages.
@@ -330,7 +360,7 @@ Final 36 browser requests: fresh provider usage **{'exa': 24, 'groq': 0, 'embedd
 
 Validation: full Python suite **203 passed, 4 skipped**, including the opt-in Chromium broker regression; three subsequently added OCR-bound/missing-runtime/Arabic-period tests **3 passed**. Thus 206 passing tests were exercised across those runs. Browser UI fixtures **18 passed**; TypeScript and Ruff passed. Fixture tests do not prove live provider availability. There was no production build. The existing v9 quarantine and protected-delivery requirements remain active; this update does not delete unrelated catalogue rows, history, accounts or saved relationships.
 
-Evidence: `.local/language-final-runs.json`, `.local/language-final-NN-{cold,warm}-N.json` (full interpreted request, Exa queries/hits, actions, fetch failures and verification outcomes), `.local/language-final-NN-browser-{cold,warm}.json` (actual browser control hashes), `.local/language-downloaded-content.json` (re-read section pages), and `.local/arabic-final-diagnosis.json` (independent OCR failure). Browser screenshots and downloaded PDFs are retained beside these files. Runtime prerequisites and untested Linux/Render limits are in [RENDER.md](RENDER.md#optional-local-arabic-text-recovery).
+Evidence: `.local/language-final-runs.json`, `.local/language-final-NN-{cold,warm}-N.json` (full interpreted request, Exa queries/hits, actions, fetch failures and verification outcomes), `.local/language-final-NN-browser-{cold,warm}.json` (actual browser control hashes), `.local/language-downloaded-content.json` (re-read section pages), and `.local/arabic-final-diagnosis.json` (independent OCR failure). Browser screenshots and downloaded PDFs are retained beside these files. Runtime prerequisites and untested Linux/Render limits are in [RENDER.md](RENDER.md#ocr-assets).
 
 Remaining limits: Arabic financial extraction remains unreliable for the Aramco reference; inaccessible sources cannot be certified; publisher claims/limited filing authorities are not a global identity registry; language/title/financial-layout rules cover only tested conventions; English-only embeddings are deliberately skipped for native/non-English requests. No requested language is silently replaced. Negative retry entries are process-local and do not coordinate across multiple API workers. Both services are kept local; no push or deployment.
 

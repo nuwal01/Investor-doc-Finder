@@ -1,5 +1,7 @@
 # Supabase minimum-privilege inspection access proposal — 20 November 2026
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 **14 December update.** The owner reports the Support inquiry has been sent. The response and minimum-privilege access evidence are pending. The baseline excludes the ledger and all application-row queries, including zero-row probes. Use the [current inspection handoff](supabase-hosted-inspection-handoff-2026-12-14.md) for the collection scope and decision after Support replies.
 
 ## Owner custodian clarification — 21 November 2026

@@ -1,5 +1,11 @@
 # Guardrails
 
+## Release controls
+
+Keep the [legacy Render service](RENDER.md#protect-the-legacy-service) isolated. Use a new staging source, separate secrets and approved destinations. Restrict the static build to its three public settings. Treat a configured worker startup as potential database writes. Preserve default Docker protections, the non-root Chromium sandbox and the [offline limits](evaluations/linux-amd64-final-runner-handoff-2026-12-22.md).
+
+The [security review](IDF-2.1-STATUS.md#acceptance-by-environment) retains the open Pillow finding. Keep exact package and image scans separate. The [API contract](API.md) specifies the displayed-revision check, browser digest validation and conditional invalidation on changed PDF bytes.
+
 24 November 2026 — Runtime capability diagnostics must contain only fixed stage names, durations and sanitized failure categories. Never record raw exception text, settings, URLs or document content. A Chromium launch stage that does not finish identifies the wait boundary, not the OS/resource cause. Keep original failure records, unchanged cancellation/resource/cleanup limits and unhealthy-capacity behavior even when a later reproduction passes. [Evidence](evaluations/runtime-diagnostics-2026-11-24.md).
 
 20 November 2026 — Validation scripts must never remove a pre-existing container merely because its name matches. Use only the owned Docker-created ID, retain evidence and fail on cleanup errors. Do not count a passing intermittent-test rerun as proof that the original failure is fixed. Keep Windows job committed memory, leader RSS, fixture load and target-host capacity distinct. [Current evidence](evaluations/autonomous-acceptance-2026-11-19.md).

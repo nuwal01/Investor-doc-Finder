@@ -1,5 +1,7 @@
 # Runtime diagnostics and local acceptance — 24 November 2026
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 15 December follow-up — Additional Windows shutdown runs and per-process renderer diagnostics are recorded in the [Chromium reliability investigation](chromium-reliability-investigation-2026-12-14.md). The original startup timeout remains open.
 
 Status: **LOCAL DIAGNOSTIC BATCH VALIDATED; INTERMITTENT RELIABILITY AND HOSTED/INFRASTRUCTURE GATES OPEN. NOT READY — CRITICAL BLOCKERS REMAIN.** This report supplements the [master execution checklist](autonomous-acceptance-2026-11-19.md), preserving its historical failures and external gates.

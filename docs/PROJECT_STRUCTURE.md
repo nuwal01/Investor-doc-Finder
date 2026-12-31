@@ -1,5 +1,20 @@
 # Project structure and architecture
 
+## Release and runtime entry points
+
+The [release record](IDF-2.1-STATUS.md) tracks what has passed. Code paths below are relative to the repository root.
+
+| Path | Responsibility |
+| --- | --- |
+| `Dockerfile` and `.dockerignore` | Allowlisted context, shared runtime, verification target and default non-root production target |
+| `scripts/package_candidate.py` | Deterministic local input ZIP and checksum manifest. Excludes database migrations, environment files and CI. |
+| `scripts/start_production.py` and `src/runtime/` | One API process, preflight probes, bounded parser/browser/model workers and process cleanup |
+| `src/api/readiness.py`, `src/api/delivery.py` and `src/api/http_safety.py` | Dependency readiness, delivery admission, request limits and response policy |
+| `web/vite.render.config.ts` and `web/vite.public.ts` | Guarded static build and browser settings validation |
+| `.github/workflows/idf-linux-validation.yml` and `scripts/run_linux_validation.sh` | Manual CI definition and five constrained offline validation modes |
+| `tests/db/` | Local policy, inspection and synthetic recovery tests |
+| `.local/` | Ignored candidate archives, diagnostic artifacts and private test state. Keep out of publication. |
+
 ## Report feature modules — 23 October 2026
 
 - `src/agent/constraints.py`: explicit filter merge and result enforcement; models in `state.py`.
@@ -26,7 +41,7 @@ The agent owns the search workflow. HTTP routes and React components submit requ
 | `web/` | React/TypeScript/Vite workspace, auth, progress, results, history, saves, and preview |
 | `supabase/` | Versioned isolated schema migrations, RLS and retrieval/coordination functions |
 | `tests/` | Fixture-based tool, agent, API and integration tests plus opt-in live tests |
-| `docs/` | Requirements, integration decisions, setup, verification and future hosting |
+| `docs/` | Requirements, integration decisions, setup, verification and separate staging |
 | `scripts/` | Local setup and verification helpers |
 
 ## Data flow
@@ -37,7 +52,7 @@ PDF controls request a verified report identifier from the backend. The backend 
 
 ## Implemented decisions
 
-- Keep the existing code and frontend/API runtime local. No deployment or GitHub push. The explicitly authorized dedicated hosted Supabase project holds the IDF schema and acceptance data.
+- Staging requires separate Render services and an isolated approved Supabase project. The existing hosted development project has an incomplete inspection record.
 - Use Supabase Auth and PostgreSQL for configured accounts and persistence. Missing configuration displays a connection notice and does not permit fake accounts. Fixtures belong to tests and injected test services.
 - Embed public report metadata with BAAI/bge-small-en-v1.5 (version 1.5), 384 dimensions, via locked FastEmbed 0.9.1 on CPU. Exact lookups are attempted first. Semantic company suggestions require explicit confirmation before exact identity/type/period/language checks return a report.
 - Latest-report discovery has a shorter freshness window than fixed-period records. Stale content must be checked before reuse.
@@ -52,4 +67,4 @@ PDF controls request a verified report identifier from the backend. The backend 
 - `web/src/App.tsx` controls workspace views and task polling. `AuthDialog.tsx` handles account flows; `ReportCard.tsx` fetches protected PDF blobs by report ID.
 - `tests/db/` executes versioned migrations and policies in PostgreSQL/pgvector with an Auth shim. `web/tests/` runs real browser checks with explicitly mocked Auth/API HTTP.
 
-Active HTTP task progress is bounded, owner-scoped, and held in one API process. Supabase persists verified reports, companies, history, and saved records. A restart loses active HTTP tasks; a retry can reuse persistent verified reports. Multiple worker routing/durable task state is future work.
+Active HTTP task progress is bounded, owner-scoped, and held in one API process. Supabase persists verified reports, companies, history, and saved records. A restart loses active HTTP tasks; a retry can reuse persistent verified reports. Scaling requires durable task state and shared aggregate quotas.

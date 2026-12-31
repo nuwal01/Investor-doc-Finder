@@ -1,5 +1,7 @@
 # Phase 2 local Auth and privacy implementation — 17 November 2026
 
+> Dated Supabase record. Hosted access and writes require separate authorization. See [current status](../IDF-2.1-STATUS.md) and [database boundaries](../../supabase/README.md).
+
 Scope: authorized local source/tests/documentation only. No hosted request, account creation, real email, hosted database/worker operation, schema/migration/RLS/Auth/SMTP/redirect change, provider call or credential change was performed by this work. Previously running development services were not restarted or used. Local synthetic records do not establish financial verification or hosted acceptance.
 
 ## Changes and rationale

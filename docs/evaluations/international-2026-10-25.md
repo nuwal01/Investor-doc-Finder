@@ -1,5 +1,7 @@
 # IDF 2.1 international discovery investigation
 
+> Historical evaluation. Results, commands and access assumptions apply to the dated run. See [current IDF 2.1 status](../IDF-2.1-STATUS.md).
+
 Updated 25 October 2026, Asia/Calcutta. This continues the existing local application. No application deployment, GitHub push, schema migration, credential change, or production integration change was performed. Aramco was not searched again and remains unresolved.
 
 ## Cases and method
