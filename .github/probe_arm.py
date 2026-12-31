@@ -28,16 +28,18 @@ def observe(args, **kwargs):
         print('AS cap', resource.getrlimit(resource.RLIMIT_AS), flush=True)
         kwargs['stderr'] = subprocess.PIPE
         variant = sys.argv.pop()
-        if variant in ('arena', 'bounded'):
-            os.environ['MALLOC_ARENA_MAX'] = '2'
-        if variant in ('wasm', 'bounded'):
+        os.environ['IDF_CAP_CODE'] = '1' if variant != 'baseline' else '0'
+        args = [args[0], '--require=/validation/ocr_stage.cjs', *args[1:]]
+        if variant in ('bounded', 'cap_wasm', 'arena_wasm'):
             args = [args[0], '--disable-wasm-trap-handler', *args[1:]]
+        if variant in ('bounded', 'arena_wasm'):
+            os.environ['MALLOC_ARENA_MAX'] = '2'
         if variant == 'bounded':
-            args = [args[0], '--max-old-space-size=128', '--max-semi-space-size=4', '--v8-pool-size=1', *args[1:]]
+            args = [args[0], '--max-old-space-size=96', '--max-semi-space-size=4', '--v8-pool-size=1', *args[1:]]
     result = run(args, **kwargs)
     print(label, 'exit', result.returncode, flush=True)
     if node:
-        for marker in (b'Cannot allocate memory', b'out of memory', b'WebAssembly',
+        for marker in (b'main_ready', b'worker_requested', b'worker_ready', b'worker_online', b'RangeError', b'Cannot allocate memory', b'out of memory', b'WebAssembly',
                        b'failed to map', b'virtual memory', b'Fatal process', b'CodeRange', b'wasm memory', b'ReserveVirtualMemory', b'heap limit', b'WasmCodeManager'):
             if marker.lower() in result.stderr.lower():
                 print('diagnostic', marker.decode(), flush=True)
@@ -61,7 +63,7 @@ async def main():
         await EmbeddingClient(settings).embed('Acme annual report 2022 English')
         print('Offline embedding passed', flush=True)
         failures = []
-        for variant in ('baseline', 'wasm', 'arena', 'bounded'):
+        for variant in ('baseline', 'cap', 'cap_wasm', 'arena_wasm', 'bounded'):
             print('variant', variant, flush=True)
             if not await run_worker(settings, root, fetcher, variant):
                 failures.append(variant)

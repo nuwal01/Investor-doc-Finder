@@ -2,6 +2,10 @@ name: IDF manual Linux validation
 on:
   workflow_dispatch:
     inputs:
+      ocr_only:
+        description: Only run matched OCR probes in compatibility mode
+        type: boolean
+        default: false
       compatibility_only:
         description: Bounded public runner probes only
         type: boolean
@@ -110,6 +114,7 @@ jobs:
         id: build
         run: docker build --target production -t idf:production .
       - name: Probe Chromium and verify cleanup
+        if: "!inputs.ocr_only"
         run: |
           rc=0
           bash scripts/run_linux_validation.sh production sandbox || rc=$?
@@ -130,10 +135,11 @@ jobs:
           timeout -k 15s 4m docker run --rm --network none --memory 4g --memory-swap 4g --cpus 2 --pids-limit 128 \
             --tmpfs /tmp:rw,nosuid,nodev,size=512m,mode=1777 -e PYTHONPATH=/app \
             -v "$PWD/scripts/check_linux_runtime.py:/validation/check_linux_runtime.py:ro" \
+            -v "$PWD/.github/ocr_stage.cjs:/validation/ocr_stage.cjs:ro" \
             -v "$PWD/.github/probe_arm.py:/validation/probe_arm.py:ro" \
             idf:production /app/.venv/bin/python /validation/probe_arm.py
       - name: Trace only namespace syscalls in disposable diagnostic image
-        if: "!cancelled() && steps.build.outcome == 'success'"
+        if: "!inputs.ocr_only && !cancelled() && steps.build.outcome == 'success'"
         run: |
           docker build -t idf:trace - <<'EOF'
           FROM idf:production
