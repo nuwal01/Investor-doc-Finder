@@ -73,3 +73,11 @@ test('the actual Vite build rejects an unsafe local key and isolates Render from
   for (const value of Object.values(settings)) assert.ok(code.includes(value));
   assert.doesNotMatch(code, /unexpected_process_value|unexpected_file_value|sb_secret_file_canary|VITE_EXTRA_CANARY|VITE_FILE_CANARY/);
 });
+
+test('personal owner gate accepts a UUID without organization context and fails closed on missing RPC', async () => {
+  const { verifiedOwner, ownerAccessError } = await import('./src/ownerAccess.ts');
+  assert.equal(verifiedOwner('35ae6356-3278-48cc-b11a-a39b45891db5'), true);
+  for (const invalid of [null, '', 'user_personal', 'org_demo']) assert.equal(verifiedOwner(invalid), false);
+  assert.match(ownerAccessError('PGRST202'), /ownership function is missing/);
+  assert.match(ownerAccessError('PGRST301'), /rejected this session/);
+});

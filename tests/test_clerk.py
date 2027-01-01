@@ -66,3 +66,11 @@ async def test_clerk_signed_session_and_owner_binding():
                 await authenticate(value)
             assert caught.value.status_code == 401
         assert calls == ["/.well-known/jwks.json", "/rest/v1/rpc/idf_current_owner"]
+
+
+def test_preview_allows_individuals_only_when_optional_membership_is_confirmed():
+    from scripts.check_clerk_personal import personal_accounts_enabled
+
+    assert personal_accounts_enabled({'organization_settings': {'force_organization_selection': False}})
+    assert not personal_accounts_enabled({'organization_settings': {'force_organization_selection': True}})
+    assert not personal_accounts_enabled({})

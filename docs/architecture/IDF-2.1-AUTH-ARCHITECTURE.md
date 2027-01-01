@@ -9,3 +9,5 @@ The preview uses [Clerk React](https://clerk.com/docs/react/getting-started/quic
 5. History and saved CRUD and issue reads use owner equality. Feedback functions use the same resolver. Companies and reports remain shared authenticated reads. Jobs, leases and catalogue writes remain server-only. Project-wide third-party trust may also grant access to unrelated authenticated policies. Inventory those before enabling trust.
 
 With no Clerk key the local UI retains Supabase Auth. An API without CLERK_ISSUER uses the original /auth/v1/user validation. Use paired configurations and preserve the legacy deployment until a separately approved account transition.
+
+Individual preview users own records through the verified issuer and user subject. Organization membership is optional. A pending Clerk session must finish its configured tasks before the workspace can open.

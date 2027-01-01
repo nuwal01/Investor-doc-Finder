@@ -1,6 +1,7 @@
 import { Component, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useClerk, useSession } from '@clerk/react';
+import { ownerAccessError, verifiedOwner } from './ownerAccess';
 import { Workspace } from './App';
 import { connectClerk, sessionRejected, supabase } from './api';
 
@@ -19,7 +20,7 @@ export function ClerkWorkspace() {
   const { isLoaded, session } = useSession();
   const [slow, setSlow] = useState(false);
   const [ready, setReady] = useState('');
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState('');
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), 20000);
@@ -27,11 +28,11 @@ export function ClerkWorkspace() {
   }, []);
   useEffect(() => {
     setReady('');
-    setFailed(false);
+    setFailed('');
     if (!session || leaving) return;
     const controller = new AbortController();
     const current = session;
-    const reject = () => { connectClerk(null); setFailed(true); };
+    const reject = () => { connectClerk(null); setFailed('The API rejected this session. Sign in again or contact support.'); };
     sessionRejected.addEventListener('clerk-rejected', reject);
     connectClerk(() => current.getToken());
     async function authorize() {
@@ -39,10 +40,13 @@ export function ClerkWorkspace() {
         if (!supabase) throw new Error();
         const { data, error } = await supabase.rpc('idf_current_owner')
           .abortSignal(AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]));
-        if (error || typeof data !== 'string' || !data) throw new Error();
+        if (error || !verifiedOwner(data)) {
+          if (!controller.signal.aborted) setFailed(ownerAccessError(error?.code));
+          return;
+        }
         if (!controller.signal.aborted) setReady(current.id);
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (!controller.signal.aborted) setFailed(ownerAccessError());
       }
     }
     void authorize();
@@ -53,12 +57,12 @@ export function ClerkWorkspace() {
     };
   }, [session, leaving]);
   function logout() {
-    setFailed(false);
+    setFailed('');
     setLeaving(true);
     connectClerk(null);
-    void clerk.signOut({ redirectUrl: '/' }).catch(() => setFailed(true));
+    void clerk.signOut({ redirectUrl: '/' }).catch(() => setFailed(ownerAccessError()));
   }
-  if (failed && (session || leaving)) return <p role="alert">{leaving ? 'Sign out was not confirmed.' : 'Unable to verify access to your database.'}
+  if (failed && (session || leaving)) return <p role="alert">{leaving ? 'Sign out was not confirmed.' : failed}
     {' '}<a href="/">Retry</a> <button onClick={logout}>Sign out</button></p>;
   if (!isLoaded || leaving || (session && ready !== session.id)) return <p role="status">
     Loading account… {slow && <a href="/">Reload IDF</a>}</p>;
